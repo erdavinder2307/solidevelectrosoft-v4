@@ -119,6 +119,30 @@ const startSteps = [
   { title: 'Grow', description: 'Add workflows and loosen the guardrails only where the results have earned it.' },
 ];
 
+const BOOKING_LINK = 'https://wa.me/919115866828';
+
+const pilotSteps = [
+  { title: 'Free 30-minute call.', description: 'We pick the one workflow worth trying first.' },
+  { title: 'Guided setup on your accounts, about one working day over 2–3 days.', description: 'You do every sign-in, password and 2FA step yourself; we guide and set up the rest. We hold none of your passwords.' },
+  { title: '"Ask first" mode.', description: 'Every change waits for your approval. You loosen the rules only where the results have earned it.' },
+  { title: 'One to two weeks of tuning.', description: 'We adjust schedules, usage and permissions with you. Then you get the written rules for each agent and a one-page dashboard for decisions.' },
+];
+
+const pilotProvides = [
+  'Your own Claude subscription, sized for a team of agents (Team with Premium seats, or Max).',
+  'One computer that stays on and awake in working hours, with the Claude desktop app signed in.',
+  'A GitHub account or organisation with your code.',
+  'One GitHub machine (bot) account, created and secured with 2FA by a named person on your side.',
+  'A paid GitHub plan, if you want "review before merge" enforced on private repositories.',
+  'A shared OneDrive or Google Drive folder, kept on that computer.',
+  'One person who reviews and merges every change and answers the decision cards.',
+  'Optional: issue-tracker access, a team chat channel, a password manager for test logins, a spare Windows laptop for testing.',
+  'About 2–3 hours of your time for the guided setup.',
+];
+
+// Same wording as the "Guardrails built in" cards, so the two lists can never drift apart.
+const pilotNever = guardrails.filter((rule) => rule.title.startsWith('Never '));
+
 const fadeUp = {
   initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
@@ -671,6 +695,74 @@ const AIEmployee = () => {
           </div>
         </section>
 
+        {/* AI team setup — guided pilot */}
+        <section id="guided-pilot" className="modern-section modern-bg-light" style={{ scrollMarginTop: '80px' }}>
+          <div className="modern-container">
+            <SectionHeader
+              title="AI team setup — guided pilot"
+              intro="We run our own company with a team of AI agents: a planner, a developer, a tester, a reviewer and a growth lead. They work from a task list, and a person approves every change. We now set up the same kind of team for a small number of companies, as a guided pilot on your own accounts."
+            />
+
+            <h3 style={{ ...cardTitleStyle, textAlign: 'center', marginBottom: 'var(--space-6)' }}>How the pilot works</h3>
+            <ol className="modern-grid modern-grid-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {pilotSteps.map((step, index) => (
+                <motion.li key={step.title} {...fadeUp} transition={{ duration: 0.4, delay: index * 0.1 }}>
+                  <div style={cardStyle}>
+                    <span style={{ fontSize: 'var(--text-3xl)', fontWeight: '700', color: 'var(--color-primary-500)' }}>
+                      {index + 1}
+                    </span>
+                    <h4 style={{ ...cardTitleStyle, fontSize: 'var(--text-base)', marginTop: 'var(--space-2)' }}>{step.title}</h4>
+                    <p style={cardTextStyle}>{step.description}</p>
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
+
+            <div className="modern-grid modern-grid-2" style={{ marginTop: 'var(--space-8)' }}>
+              <motion.div {...fadeUp}>
+                <div style={cardStyle}>
+                  <h3 style={{ ...cardTitleStyle, marginTop: 0 }}>What you provide</h3>
+                  <ul style={{ ...cardTextStyle, paddingLeft: 'var(--space-5)' }}>
+                    {pilotProvides.map((item) => (
+                      <li key={item} style={{ marginBottom: 'var(--space-2)' }}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+              <motion.div {...fadeUp} transition={{ duration: 0.4, delay: 0.1 }}>
+                <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+                  <div>
+                    <h3 style={{ ...cardTitleStyle, marginTop: 0 }}>Good to know</h3>
+                    <p style={cardTextStyle}>
+                      This is a pilot. Scheduled AI tasks are still a preview feature from the AI provider and can change, so
+                      the first weeks include tuning.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 style={{ ...cardTitleStyle, marginTop: 0 }}>What the agents never do</h3>
+                    <ul style={{ ...cardTextStyle, paddingLeft: 'var(--space-5)' }}>
+                      {pilotNever.map((rule) => (
+                        <li key={rule.title} style={{ marginBottom: 'var(--space-2)' }}>{rule.title}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: 'var(--space-10)' }}>
+              <a
+                href={BOOKING_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="modern-btn modern-btn-primary modern-btn-lg"
+              >
+                Book a free 30-minute call
+              </a>
+            </div>
+          </div>
+        </section>
+
         <CTABanner
           variant="dark"
           title="Your software team is one call away"
@@ -682,7 +774,7 @@ const AIEmployee = () => {
           }}
           secondaryCTA={{
             text: 'Schedule a Call',
-            link: 'https://wa.me/919115866828',
+            link: BOOKING_LINK,
             external: true,
           }}
         />
