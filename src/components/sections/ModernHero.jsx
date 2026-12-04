@@ -16,6 +16,7 @@ const ModernHero = ({
   subheadline = "An AI project manager, developer, tester, reviewer and growth lead on Claude, Cursor, GitHub Copilot and ChatGPT — set up and supervised by our senior engineers — building production web and mobile software for healthcare, finance, legal tech and SaaS.",
   primaryCTA = { text: "✨ Chat with AI", link: "/contact" },
   secondaryCTA = { text: "View Our Work", link: "/products" },
+  chatLink = null,
   stats = [
     { value: "13+", label: "Years Experience" },
     { value: "25+", label: "Systems Delivered" },
@@ -100,6 +101,7 @@ const ModernHero = ({
           variants={containerVariants}
           initial="hidden"
           animate="visible"
+          className="hero-content"
           style={{
             maxWidth: '900px',
             paddingTop: 'var(--space-32)',
@@ -139,6 +141,7 @@ const ModernHero = ({
           {/* Headline */}
           <motion.h1
             variants={itemVariants}
+            className="hero-headline"
             style={{
               fontSize: 'var(--text-6xl)',
               fontWeight: '700',
@@ -166,6 +169,7 @@ const ModernHero = ({
           {/* Subheadline */}
           <motion.p
             variants={itemVariants}
+            className="hero-subheadline"
             style={{
               fontSize: 'var(--text-xl)',
               lineHeight: '1.6',
@@ -184,7 +188,7 @@ const ModernHero = ({
               display: 'flex',
               flexDirection: 'column',
               gap: 'var(--space-4)',
-              marginBottom: 'var(--space-16)',
+              marginBottom: chatLink ? 'var(--space-4)' : 'var(--space-16)',
             }}
             className="hero-cta-container"
           >
@@ -220,22 +224,60 @@ const ModernHero = ({
                 </svg>
               </Link>
             )}
-            <Link
-              to={secondaryCTA.link}
-              className="modern-btn modern-btn-secondary"
+            {secondaryCTA.isButton ? (
+              <button
+                type="button"
+                onClick={secondaryCTA.onClick}
+                className="modern-btn modern-btn-secondary"
+                style={{
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                  color: 'var(--text-inverse)',
+                }}
+              >
+                {secondaryCTA.text}
+              </button>
+            ) : (
+              <Link
+                to={secondaryCTA.link}
+                className="modern-btn modern-btn-secondary"
+                style={{
+                  borderColor: 'rgba(255, 255, 255, 0.2)',
+                  color: 'var(--text-inverse)',
+                }}
+              >
+                {secondaryCTA.text}
+              </Link>
+            )}
+          </motion.div>
+
+          {/* Low-key chat link */}
+          {chatLink && (
+            <motion.p
+              variants={itemVariants}
+              className="hero-chat-link"
               style={{
-                borderColor: 'rgba(255, 255, 255, 0.2)',
-                color: 'var(--text-inverse)',
+                marginTop: 0,
+                marginBottom: 'var(--space-12)',
+                fontSize: 'var(--text-sm)',
+                color: 'var(--color-neutral-400)',
               }}
             >
-              {secondaryCTA.text}
-            </Link>
-          </motion.div>
+              {chatLink.prefix}{' '}
+              <a
+                href={chatLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--color-primary-300)', textDecoration: 'underline' }}
+              >
+                {chatLink.text}
+              </a>
+            </motion.p>
+          )}
 
           {/* Stats */}
           <motion.div
             variants={itemVariants}
-            className="hero-stats-grid"
+            className="hero-stats-grid hero-stats"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
@@ -272,6 +314,7 @@ const ModernHero = ({
           {footnote && (
             <motion.p
               variants={itemVariants}
+              className="hero-footnote"
               style={{
                 marginTop: 'var(--space-6)',
                 fontSize: 'var(--text-xs)',
@@ -336,6 +379,31 @@ const ModernHero = ({
           .hero-stats-grid {
             grid-template-columns: repeat(2, 1fr) !important;
           }
+          /* Phones: smaller headline and buttons before the paragraph,
+             so the first action sits on the first screen */
+          .hero-content {
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--space-24) !important;
+          }
+          .hero-content > * {
+            flex-shrink: 0;
+          }
+          .hero-headline {
+            font-size: 2.5rem !important;
+          }
+          .hero-cta-container {
+            margin-bottom: var(--space-4) !important;
+          }
+          .hero-chat-link {
+            margin-bottom: var(--space-6) !important;
+          }
+          .hero-subheadline {
+            order: 1;
+            font-size: var(--text-lg) !important;
+          }
+          .hero-stats { order: 2; }
+          .hero-footnote { order: 3; }
         }
       `}</style>
     </section>
