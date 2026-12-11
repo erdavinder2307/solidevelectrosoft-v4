@@ -110,13 +110,18 @@ const ModernHome = () => {
         {/* Hero Section with AI CTA */}
         <ModernHero 
           primaryCTA={{
-            text: '✨ Chat with AI Assistant',
+            text: 'See the AI team',
+            link: '/ai-employee',
+          }}
+          secondaryCTA={{
+            text: 'Book a free call',
             onClick: openAI,
             isButton: true,
           }}
-          secondaryCTA={{
-            text: 'View Our Work',
-            link: '/portfolio',
+          chatLink={{
+            prefix: 'Prefer to chat?',
+            text: 'Message us on WhatsApp',
+            href: 'https://wa.me/919115866828',
           }}
         />
 
@@ -160,7 +165,7 @@ const ModernHome = () => {
           title="Need a Software Team Without Hiring?"
           subtitle="We build one for you out of AI — set up and checked by senior engineers with 13+ years of production experience."
           primaryCTA={{
-            text: '✨ Chat with AI Assistant',
+            text: 'Book a free call',
             onClick: openAI,
             isButton: true,
           }}
@@ -188,12 +193,12 @@ const ModernHome = () => {
           title="Your Software Team Is One Call Away"
           subtitle="An AI software team and the production software it builds — healthcare, finance, legal tech, SaaS. Let's talk about what to build first."
           primaryCTA={{
-            text: '✨ Start with AI Assistant',
+            text: 'Book a free call',
             onClick: openAI,
             isButton: true,
           }}
           secondaryCTA={{
-            text: 'Schedule a Call',
+            text: 'Chat on WhatsApp',
             link: 'https://wa.me/919115866828',
             external: true,
           }}
