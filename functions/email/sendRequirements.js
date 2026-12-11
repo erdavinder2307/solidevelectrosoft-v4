@@ -1,6 +1,7 @@
 const { EmailClient } = require('@azure/communication-email');
 const functions = require('firebase-functions');
 const { generateRequirementsPDF } = require('../pdf/requirementsPdf');
+const { escapeHtml } = require('../lib/guard');
 
 // Admin email configuration
 const ADMIN_EMAIL = 'davinder@solidevelectrosoft.com';
@@ -79,13 +80,13 @@ async function sendRequirementsEmail({
     <div class="content">
       <div class="section">
         <h3>📌 Project Stage</h3>
-        <div class="stage">${selectedStage}</div>
+        <div class="stage">${escapeHtml(selectedStage)}</div>
       </div>
 
       ${userEmail ? `
       <div class="section">
         <h3>📧 User Contact</h3>
-        <p><strong>Email:</strong> ${userEmail}</p>
+        <p><strong>Email:</strong> ${escapeHtml(userEmail)}</p>
       </div>
       ` : ''}
 
@@ -93,7 +94,7 @@ async function sendRequirementsEmail({
         <h3>Requirements Summary</h3>
         <div class="summary">${(requirementsSummary || 'No summary provided')
           .split('\n\n')
-          .map((paragraph) => `<p style="margin: 12px 0; line-height: 1.6;">${paragraph.replace(/\n/g, '<br>')}</p>`)
+          .map((paragraph) => `<p style="margin: 12px 0; line-height: 1.6;">${escapeHtml(paragraph).replace(/\n/g, '<br>')}</p>`)
           .join('')}</div>
       </div>
 
@@ -130,13 +131,8 @@ async function sendRequirementsEmail({
     displayName: ADMIN_NAME,
   });
 
-  // Send to user if email provided
-  if (userEmail && userEmail !== 'Not provided') {
-    recipients.push({
-      address: userEmail,
-      displayName: 'User',
-    });
-  }
+  // Security (11 Dec 2026): never send to the typed address. It cannot be verified, and the email
+  // carries caller-written text and a PDF from our domain. It is the reply-to instead.
 
   // Configure email message with PDF attachment for Azure Communication Services
   const message = {
@@ -148,6 +144,7 @@ async function sendRequirementsEmail({
     recipients: {
       to: recipients,
     },
+    ...(userEmail ? { replyTo: [{ address: userEmail }] } : {}),
     attachments: [
       {
         name: pdfFileName,
@@ -169,7 +166,7 @@ async function sendRequirementsEmail({
     timestamp: new Date().toISOString(),
     recipientCount: recipients.length,
     adminEmail: ADMIN_EMAIL,
-    userEmail: userEmail && userEmail !== 'Not provided' ? userEmail : null,
+    userEmail: userEmail || null,
   };
 }
 
