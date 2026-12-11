@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ModernHeader from '../components/layout/ModernHeader';
 import ModernFooter from '../components/layout/ModernFooter';
@@ -16,6 +16,16 @@ const ModernBlog = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [perPage] = useState(6);
+  const firstPageRender = useRef(true);
+
+  // When the page number changes, bring the new cards into view.
+  useEffect(() => {
+    if (firstPageRender.current) {
+      firstPageRender.current = false;
+      return;
+    }
+    document.getElementById('blog-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [page]);
 
   useSEO({
     title: 'Blog',
@@ -240,12 +250,12 @@ const ModernBlog = () => {
 
                 {/* Blog Grid */}
                 {rest.length > 0 && (
-                  <div>
+                  <div id="blog-grid" style={{ scrollMarginTop: '120px' }}>
                     <motion.div
+                      key={page}
                       variants={containerVariants}
                       initial="hidden"
-                      whileInView="visible"
-                      viewport={{ once: true }}
+                      animate="visible"
                       style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
