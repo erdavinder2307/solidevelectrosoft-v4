@@ -16,6 +16,7 @@ import { siteConfig } from '../utils/seo';
 // Store links that are not part of the product record, keyed by product id or slug.
 const GALAXY_STORE_URLS = {
   solidtrack: 'https://galaxystore.samsung.com/detail/com.solidevelectrosoft.solidtrack',
+  'mindset-fuel': 'https://galaxystore.samsung.com/detail/com.solidevelectrosoft.mindsetfuel',
 };
 
 /**
