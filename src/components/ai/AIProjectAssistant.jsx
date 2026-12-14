@@ -644,7 +644,7 @@ const AIProjectAssistant = ({ isOpen = false, onClose, initialMessage = '' }) =>
                     }}
                   >
                     <p style={{ fontSize: 'var(--text-sm)', marginBottom: 'var(--space-3)', color: 'var(--text-secondary)' }}>
-                      <strong>Great!</strong> We've gathered your requirements. Enter your email to receive a copy:
+                      <strong>Great!</strong> We've gathered your requirements. Enter your email so we can reply to you:
                     </p>
                     <div style={{ display: 'flex', gap: 'var(--space-2)', flexDirection: 'column' }}>
                       <input

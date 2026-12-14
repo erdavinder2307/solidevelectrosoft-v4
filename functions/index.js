@@ -3,6 +3,16 @@ const admin = require('firebase-admin');
 const cors = require('cors')({ origin: true });
 const { callClaudeAI } = require('./ai/claudeHandler');
 const { sendRequirementsEmail } = require('./email/sendRequirements');
+const { LIMITS, cleanEmail, validHistory, createRateLimiter, clientKey, underDailyCap } = require('./lib/guard');
+
+// Security (11 Dec 2026): both functions are public, so each has a per-IP limit (per instance),
+// a daily cap shared by all instances (Firestore counter) and size limits. Override the caps
+// with AI_DAILY_CAP / REQUIREMENTS_DAILY_CAP.
+const AI_DAILY_CAP = Number(process.env.AI_DAILY_CAP) || 300;
+const REQUIREMENTS_DAILY_CAP = Number(process.env.REQUIREMENTS_DAILY_CAP) || 30;
+const allowAi = createRateLimiter({ limit: 30, windowMs: 10 * 60 * 1000 });
+const allowRequirements = createRateLimiter({ limit: 3, windowMs: 60 * 60 * 1000 });
+const publicRuntime = { maxInstances: 3, timeoutSeconds: 120 };
 
 // Initialize Firebase Admin
 admin.initializeApp();
@@ -12,7 +22,7 @@ admin.initializeApp();
  * Endpoint: /api/ai-request
  * Calls Claude Sonnet API with strict requirements-gathering prompt
  */
-exports.aiRequest = functions.https.onRequest((req, res) => {
+exports.aiRequest = functions.runWith(publicRuntime).https.onRequest((req, res) => {
   cors(req, res, async () => {
     // Only allow POST
     if (req.method !== 'POST') {
@@ -20,14 +30,27 @@ exports.aiRequest = functions.https.onRequest((req, res) => {
     }
 
     try {
-      const { userMessage, conversationHistory = [] } = req.body;
+      const { userMessage, conversationHistory = [] } = req.body || {};
 
-      if (!userMessage) {
+      if (typeof userMessage !== 'string' || !userMessage.trim()) {
         return res.status(400).json({ error: 'userMessage is required' });
+      }
+      if (userMessage.length > LIMITS.userMessage) {
+        return res.status(400).json({ error: 'userMessage is too long' });
+      }
+      const history = validHistory(conversationHistory);
+      if (!history.ok) {
+        return res.status(400).json({ error: history.error });
+      }
+      if (!allowAi(clientKey(req))) {
+        return res.status(429).json({ error: 'Too many requests, please try again later' });
+      }
+      if (!(await underDailyCap(admin.firestore(), 'aiRequest', AI_DAILY_CAP))) {
+        return res.status(429).json({ error: 'The assistant is busy today, please use the contact form' });
       }
 
       // Call Claude AI handler
-      const aiResponse = await callClaudeAI(userMessage, conversationHistory);
+      const aiResponse = await callClaudeAI(userMessage, history.value);
 
       return res.status(200).json({
         success: true,
@@ -37,7 +60,6 @@ exports.aiRequest = functions.https.onRequest((req, res) => {
       console.error('AI Request Error:', error);
       return res.status(500).json({
         error: 'Failed to process AI request',
-        message: error.message,
       });
     }
   });
@@ -48,7 +70,7 @@ exports.aiRequest = functions.https.onRequest((req, res) => {
  * Endpoint: /api/send-requirements
  * Sends final project requirements to Solidev email
  */
-exports.sendRequirements = functions.https.onRequest((req, res) => {
+exports.sendRequirements = functions.runWith(publicRuntime).https.onRequest((req, res) => {
   cors(req, res, async () => {
     // Only allow POST
     if (req.method !== 'POST') {
@@ -56,17 +78,31 @@ exports.sendRequirements = functions.https.onRequest((req, res) => {
     }
 
     try {
-      const { requirementsSummary, conversationHistory, userEmail } = req.body;
+      const { requirementsSummary, conversationHistory, userEmail } = req.body || {};
 
-      if (!requirementsSummary) {
+      if (typeof requirementsSummary !== 'string' || !requirementsSummary.trim()) {
         return res.status(400).json({ error: 'requirementsSummary is required' });
       }
+      if (requirementsSummary.length > LIMITS.summaryChars) {
+        return res.status(400).json({ error: 'requirementsSummary is too long' });
+      }
+      const history = validHistory(conversationHistory);
+      if (!history.ok) {
+        return res.status(400).json({ error: history.error });
+      }
+      if (!allowRequirements(clientKey(req))) {
+        return res.status(429).json({ error: 'Too many requests, please try again later' });
+      }
+      if (!(await underDailyCap(admin.firestore(), 'sendRequirements', REQUIREMENTS_DAILY_CAP))) {
+        return res.status(429).json({ error: 'Please try again tomorrow or use the contact form' });
+      }
 
-      // Send email
+      // Send email: only to Solidev. The typed address is used as reply-to, never as a recipient
+      // (before, this emailed any address with caller-written text from our domain).
       const emailResult = await sendRequirementsEmail({
         requirementsSummary,
-        conversationHistory,
-        userEmail,
+        conversationHistory: history.value,
+        userEmail: cleanEmail(userEmail),
       });
 
       return res.status(200).json({
@@ -78,7 +114,6 @@ exports.sendRequirements = functions.https.onRequest((req, res) => {
       console.error('Send Requirements Error:', error);
       return res.status(500).json({
         error: 'Failed to send requirements',
-        message: error.message,
       });
     }
   });
