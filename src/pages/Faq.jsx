@@ -10,6 +10,7 @@ import {
 import Breadcrumb from '../components/sections/Breadcrumb';
 import faqBackground from '../assets/img/bg/newbgimage/qn.webp';
 import emailService from '../services/emailService';
+import { useTurnstile } from '../components/ui/useTurnstile';
 import { useSEO } from '../hooks/useSEO';
 import { pageSEO } from '../utils/seo';
 import { getCommonSchemas, generateBreadcrumbSchema, generateFAQSchema } from '../utils/structuredData';
@@ -53,6 +54,7 @@ const Faq = () => {
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const ts = useTurnstile(); // Cloudflare bot check
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponse, setShowResponse] = useState(false);
   // Open question, controlled by React: Bootstrap's collapse JS is not loaded on this page.
@@ -93,6 +95,7 @@ const Faq = () => {
 
     try {
       const result = await emailService.sendContactFormEmail({
+        turnstileToken: ts.token,
         ...formData,
         subject: 'FAQ Page Contact Form'
       });
@@ -112,6 +115,7 @@ const Faq = () => {
       setShowResponse(true);
     } finally {
       setIsSubmitting(false);
+      ts.reset(); // tokens work once
     }
   };
   
@@ -253,10 +257,11 @@ const Faq = () => {
                       required 
                       disabled={isSubmitting}
                     />
+                    {ts.widget}
                     <button 
                       type="submit" 
                       className="tp-btn-border"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || !ts.canSend}
                     >
                       {isSubmitting ? 'Sending...' : 'Send Message'}
                       <span>
