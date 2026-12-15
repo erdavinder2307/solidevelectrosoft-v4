@@ -100,25 +100,87 @@ async function initFirestoreAdmin() {
     initializeApp({ credential: applicationDefault() });
     return getFirestore();
   } catch (error) {
-    console.warn('[sitemap] Firestore admin initialization failed, generating static sitemap only.');
+    console.warn('[sitemap] Firestore admin initialization failed; using the public REST read.');
     console.warn(`[sitemap] ${error.message}`);
     return null;
   }
 }
 
-async function getDynamicUrls(db) {
-  if (!db) {
-    return [];
-  }
+const FIREBASE_PROJECT_ID =
+  process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || 'solidev-electrosoft';
+const FIREBASE_API_KEY = process.env.VITE_FIREBASE_API_KEY || '';
 
+// Turn a Firestore REST value ({stringValue: ...}, {timestampValue: ...}, ...) into a plain JS value.
+function fromRestValue(value) {
+  if (!value || typeof value !== 'object') return undefined;
+  if ('stringValue' in value) return value.stringValue;
+  if ('booleanValue' in value) return value.booleanValue;
+  if ('integerValue' in value) return Number(value.integerValue);
+  if ('doubleValue' in value) return value.doubleValue;
+  if ('timestampValue' in value) return value.timestampValue;
+  if ('nullValue' in value) return null;
+  if ('arrayValue' in value) return (value.arrayValue.values || []).map(fromRestValue);
+  if ('mapValue' in value) {
+    const out = {};
+    Object.entries(value.mapValue.fields || {}).forEach(([k, v]) => {
+      out[k] = fromRestValue(v);
+    });
+    return out;
+  }
+  return undefined;
+}
+
+// Public read through the Firestore REST API. blogs, products and portfolios are
+// `allow read: if true` in firestore.rules, so the build needs no admin credentials.
+async function readCollectionRest(name) {
+  if (typeof fetch !== 'function') throw new Error('fetch is not available in this Node version');
+  const docs = [];
+  let pageToken = '';
+  do {
+    const params = new URLSearchParams({ pageSize: '300' });
+    if (pageToken) params.set('pageToken', pageToken);
+    if (FIREBASE_API_KEY) params.set('key', FIREBASE_API_KEY);
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${name}?${params}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`REST ${name} read failed: HTTP ${res.status}`);
+    const body = await res.json();
+    (body.documents || []).forEach((doc) => {
+      const data = {};
+      Object.entries(doc.fields || {}).forEach(([k, v]) => {
+        data[k] = fromRestValue(v);
+      });
+      docs.push({ id: doc.name.split('/').pop(), data });
+    });
+    pageToken = body.nextPageToken || '';
+  } while (pageToken);
+  return docs;
+}
+
+// Read a whole collection: admin SDK when it works, else the public REST API.
+// Throws only when both fail, so the caller can refuse to write an incomplete sitemap.
+async function readCollection(db, name) {
+  if (db) {
+    try {
+      const snap = await db.collection(name).get();
+      const docs = [];
+      snap.forEach((doc) => docs.push({ id: doc.id, data: doc.data() }));
+      return docs;
+    } catch (error) {
+      console.warn(`[sitemap] admin read of ${name} failed (${error.message}); using public REST read.`);
+    }
+  }
+  return readCollectionRest(name);
+}
+
+async function getDynamicUrls(db) {
   const dynamic = [];
+  const failed = [];
   const now = Date.now();
 
   try {
-    const blogsSnap = await db.collection('blogs').where('status', '==', 'Published').get();
-    blogsSnap.forEach((doc) => {
-      const data = doc.data();
-      if (data.isDeleted === true || !data.slug) return;
+    const blogs = await readCollection(db, 'blogs');
+    blogs.forEach(({ data }) => {
+      if (data.status !== 'Published' || data.isDeleted === true || !data.slug) return;
       const publishMs = data.publishDate?.seconds ? data.publishDate.seconds * 1000 : new Date(data.publishDate || 0).getTime();
       if (!publishMs || publishMs > now) return;
       dynamic.push({
@@ -129,43 +191,44 @@ async function getDynamicUrls(db) {
       });
     });
   } catch (error) {
-    console.warn(`[sitemap] blogs fetch skipped: ${error.message}`);
+    failed.push('blogs');
+    console.warn(`[sitemap] blogs fetch failed: ${error.message}`);
   }
 
   try {
-    const productsSnap = await db.collection('products').get();
-    productsSnap.forEach((doc) => {
-      const data = doc.data();
+    const products = await readCollection(db, 'products');
+    products.forEach(({ id, data }) => {
       if (data.status === 'archived') return;
       dynamic.push({
-        loc: `/product/${data.slug || doc.id}`,
+        loc: `/product/${data.slug || id}`,
         lastmod: toIsoDate(data.updatedAt || data.createdAt),
         changefreq: 'monthly',
         priority: '0.6',
       });
     });
   } catch (error) {
-    console.warn(`[sitemap] products fetch skipped: ${error.message}`);
+    failed.push('products');
+    console.warn(`[sitemap] products fetch failed: ${error.message}`);
   }
 
   try {
-    const portfolioSnap = await db.collection('portfolios').get();
-    portfolioSnap.forEach((doc) => {
-      const data = doc.data();
+    const portfolios = await readCollection(db, 'portfolios');
+    portfolios.forEach(({ id, data }) => {
       const status = String(data.status || '').toLowerCase();
       if (status && !['completed', 'in progress', 'in-progress'].includes(status)) return;
       dynamic.push({
-        loc: `/portfolio/${data.slug || doc.id}`,
+        loc: `/portfolio/${data.slug || id}`,
         lastmod: toIsoDate(data.updatedAt || data.createdAt),
         changefreq: 'monthly',
         priority: '0.6',
       });
     });
   } catch (error) {
-    console.warn(`[sitemap] portfolios fetch skipped: ${error.message}`);
+    failed.push('portfolios');
+    console.warn(`[sitemap] portfolios fetch failed: ${error.message}`);
   }
 
-  return dynamic;
+  return { dynamic, failed };
 }
 
 function buildXml(urls) {
@@ -215,9 +278,15 @@ async function main() {
   }));
 
   const db = await initFirestoreAdmin();
-  const dynamicEntries = await getDynamicUrls(db);
-  const xml = buildXml([...staticEntries, ...dynamicEntries]);
+  const { dynamic: dynamicEntries, failed } = await getDynamicUrls(db);
 
+  if (failed.length > 0 && existsSync(outputPath)) {
+    // A partial sitemap would drop real pages from search engines; keep the last good one.
+    console.warn(`[sitemap] Could not read ${failed.join(', ')}; keeping the existing ${outputPath} unchanged.`);
+    return;
+  }
+
+  const xml = buildXml([...staticEntries, ...dynamicEntries]);
   await fs.writeFile(outputPath, xml, 'utf8');
   console.log(`[sitemap] Generated ${outputPath} with ${staticEntries.length + dynamicEntries.length} entries.`);
 }
