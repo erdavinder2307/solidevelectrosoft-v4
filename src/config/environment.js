@@ -18,7 +18,9 @@ export const environment = {
   emailApi: {
     // Solidev email API (Azure Function); it accepts this site's origin for the website use cases.
     sendUrl: 'https://solidev-email-api.azurewebsites.net/api/send',
-  }
+  },
+  // Cloudflare Turnstile site key (public by design; the secret is only on the email API).
+  turnstileSiteKey: '0x4AAAAAAGu4ABeKQm2HlVWh'
 };
 
 // Production environment override

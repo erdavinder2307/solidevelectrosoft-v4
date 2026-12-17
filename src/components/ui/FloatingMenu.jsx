@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import emailService from '../../services/emailService';
+import { useTurnstile } from './useTurnstile';
 import { trackContactFormSubmitted } from '../../utils/analytics';
 
 const SEND_FAILED_MESSAGE =
@@ -9,6 +10,7 @@ const FloatingMenu = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const ts = useTurnstile(); // Cloudflare bot check
   const [submitStatus, setSubmitStatus] = useState(null); // { type: 'success' | 'error', message }
 
   const toggleMenu = () => {
@@ -41,6 +43,7 @@ const FloatingMenu = () => {
     try {
       // This form asks for a phone number only, so it is a call-back request.
       const result = await emailService.sendCallbackRequest({
+        turnstileToken: ts.token,
         name: formData.get('name'),
         phone: formData.get('phone'),
         message: formData.get('message'),
@@ -58,6 +61,7 @@ const FloatingMenu = () => {
       setSubmitStatus({ type: 'error', message: SEND_FAILED_MESSAGE });
     } finally {
       setIsSubmitting(false);
+      ts.reset(); // tokens work once
     }
   };
 
@@ -149,7 +153,8 @@ const FloatingMenu = () => {
                   {submitStatus.message}
                 </div>
               )}
-              <button type="submit" className="submit-btn" disabled={isSubmitting}>
+              {ts.widget}
+              <button type="submit" className="submit-btn" disabled={isSubmitting || !ts.canSend}>
                 {isSubmitting ? 'Sending...' : 'Submit Query'}
               </button>
             </form>

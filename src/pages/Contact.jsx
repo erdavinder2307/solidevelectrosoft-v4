@@ -8,6 +8,7 @@ import {
 } from '../components/ui';
 import Breadcrumb from '../components/sections/Breadcrumb';
 import emailService from '../services/emailService';
+import { useTurnstile } from '../components/ui/useTurnstile';
 
 const SEND_FAILED_MESSAGE =
   "Sorry, we couldn't send your message. Please WhatsApp or call us on +91 91158 66828.";
@@ -21,6 +22,7 @@ const Contact = () => {
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const ts = useTurnstile(); // Cloudflare bot check
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponse, setShowResponse] = useState(false);
 
@@ -39,7 +41,7 @@ const Contact = () => {
 
     try {
       // The email API also sends the submitter a confirmation.
-      const result = await emailService.sendContactFormEmail(formData);
+      const result = await emailService.sendContactFormEmail({ ...formData, turnstileToken: ts.token });
 
       if (result.success) {
         setResponseMessage(result.message);
@@ -63,6 +65,7 @@ const Contact = () => {
       setShowResponse(true);
     } finally {
       setIsSubmitting(false);
+      ts.reset(); // tokens work once
     }
   };
   useEffect(() => {
@@ -239,10 +242,11 @@ const Contact = () => {
                       disabled={isSubmitting}
                     />
                     <div className="text-center">
+                      {ts.widget}
                       <button 
                         type="submit" 
                         className="tp-btn-border"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !ts.canSend}
                       >
                         {isSubmitting ? 'Sending...' : 'Send Message'}
                       </button>
