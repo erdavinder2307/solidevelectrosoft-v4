@@ -37,7 +37,7 @@ export const LEGAL_PAGES = {
         heading: 'What we store',
         bullets: [
           'Account details: your email address and sign-in. Passwords are handled by Google Firebase Authentication; we never see them.',
-          'Your records: the accounts you add (name, type, balance), and transactions (amount, date, type, category, note), and your emergency reserve if you set one.',
+          'Your records: the accounts you add (name, type, balance), transactions (amount, date, type, category, note), and your emergency reserve if you set one.',
           'Your investments: the holdings you add (name, type such as mutual fund, stock, gold or property, quantity, and the buy, sell and value entries you record).',
           'Imports: when you import a bank statement file (CSV or Excel), the file is read on your phone. The rows found, with all their columns, are saved so you can review them, and your column-mapping choices are saved as a template. The file itself is not uploaded.',
           'Agreement record: the version of the sign-up notice you accepted and when.',
