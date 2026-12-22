@@ -119,7 +119,7 @@ const startSteps = [
   { title: 'Grow', description: 'Add workflows and loosen the guardrails only where the results have earned it.' },
 ];
 
-const BOOKING_LINK = 'https://wa.me/919115866828';
+const WHATSAPP_LINK = 'https://wa.me/919115866828';
 
 const pilotSteps = [
   { title: 'Free 30-minute call.', description: 'We pick the one workflow worth trying first.' },
@@ -752,12 +752,12 @@ const AIEmployee = () => {
 
             <div style={{ textAlign: 'center', marginTop: 'var(--space-10)' }}>
               <a
-                href={BOOKING_LINK}
+                href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="modern-btn modern-btn-primary modern-btn-lg"
               >
-                Book a free 30-minute call
+                Chat on WhatsApp
               </a>
             </div>
           </div>
@@ -774,7 +774,7 @@ const AIEmployee = () => {
           }}
           secondaryCTA={{
             text: 'Chat on WhatsApp',
-            link: 'https://wa.me/919115866828',
+            link: WHATSAPP_LINK,
             external: true,
           }}
         />
