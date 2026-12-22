@@ -27,19 +27,18 @@ AI assistant  ──POST summary + history──▶  Firebase Function   ──�
 
 ## AI assistant requirements email (Firebase Function)
 
-The function reads the Azure Communication Services connection string from the Functions runtime configuration key
-`azure.email.connection_string`. Set it once from a machine with Firebase CLI access, then deploy the functions:
+The function reads the Azure Communication Services connection string from the Secret Manager secret
+`AZURE_EMAIL_CONNECTION_STRING`. Set it once from a machine with Firebase CLI access, then deploy the functions:
 
 ```bash
-firebase functions:config:set azure.email.connection_string="<connection string from the Azure portal>"
+firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING   # asks for the value
 firebase deploy --only functions
 ```
 
 Rotating the key: regenerate it in the Azure portal, run the two commands above with the new value, and check one
 assistant submission afterwards. Nothing else in this repository uses the key.
 
-Firebase is retiring `functions.config()` in favour of parameterized configuration and secrets (`defineSecret`); plan
-that move together with the next change to this function.
+Both website secrets are declared in `functions/lib/secrets.js`.
 
 ## Testing
 
@@ -56,7 +55,7 @@ curl -X POST "<functions base URL>/sendRequirements" \
 
 ## Troubleshooting
 
-- `Azure Communication Services configuration missing` in the function logs: the runtime configuration key above is
+- `Azure Communication Services configuration missing` in the function logs: the secret above is
   not set for the deployed project.
 - A form shows "could not send" on the live site: check the email API's own logs (origin allow-list, rate limit,
   validation) in its repository; the website only reports success or failure.

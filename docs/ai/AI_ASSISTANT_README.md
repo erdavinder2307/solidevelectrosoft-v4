@@ -62,9 +62,8 @@ npm install
 
 ### 3. Configure Secrets
 ```bash
-firebase functions:config:set anthropic.key="YOUR_ANTHROPIC_API_KEY"
-firebase functions:config:set email.user="your-email@gmail.com"
-firebase functions:config:set email.pass="YOUR_GMAIL_APP_PASSWORD"
+firebase functions:secrets:set ANTHROPIC_API_KEY
+firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING
 ```
 
 ### 4. Deploy Functions
