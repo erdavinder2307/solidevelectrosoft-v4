@@ -5,6 +5,7 @@ import ModernFooter from '../components/layout/ModernFooter';
 import { FloatingCTA } from '../components/ui';
 import { useAIAssistant } from '../hooks/useAIAssistant';
 import { useSEO } from '../hooks/useSEO';
+import { pageSEO } from '../utils/seo';
 import * as blogsService from '../services/blogsService';
 import BlogCard from '../components/blog/BlogCard';
 import CTABanner from '../components/sections/CTABanner';
@@ -28,10 +29,7 @@ const ModernBlog = () => {
   }, [page]);
 
   useSEO({
-    title: 'Blog',
-    description: 'Latest articles and updates from Solidev Electrosoft. Insights on software development, AI, and digital transformation.',
-    canonical: '/blog',
-    ogType: 'website',
+    ...pageSEO.blog,
     schemas: [
       ...getCommonSchemas(),
       generateBreadcrumbSchema([

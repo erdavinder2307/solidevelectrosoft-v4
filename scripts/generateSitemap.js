@@ -3,8 +3,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
-import { initializeApp, cert, getApps, applicationDefault } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { initFirestoreAdmin, isPublicBlog, readCollection } from './lib/firestoreRead.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,116 +72,14 @@ function toIsoDate(value) {
   return parsed.toISOString().split('T')[0];
 }
 
-async function initFirestoreAdmin() {
-  if (getApps().length > 0) {
-    return getFirestore();
-  }
-
-  const explicitPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH || process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  const defaultServiceAccountPath = path.join(projectRoot, 'solidev-electrosoft-firebase-adminsdk-fbsvc-77d1ebcbc5.json');
-
-  try {
-    if (explicitPath && existsSync(explicitPath)) {
-      const raw = await fs.readFile(explicitPath, 'utf8');
-      const serviceAccount = JSON.parse(raw);
-      initializeApp({ credential: cert(serviceAccount) });
-      return getFirestore();
-    }
-
-    if (existsSync(defaultServiceAccountPath)) {
-      const raw = await fs.readFile(defaultServiceAccountPath, 'utf8');
-      const serviceAccount = JSON.parse(raw);
-      initializeApp({ credential: cert(serviceAccount) });
-      return getFirestore();
-    }
-
-    // Supports CI environments with GOOGLE_APPLICATION_CREDENTIALS or workload identity.
-    initializeApp({ credential: applicationDefault() });
-    return getFirestore();
-  } catch (error) {
-    console.warn('[sitemap] Firestore admin initialization failed; using the public REST read.');
-    console.warn(`[sitemap] ${error.message}`);
-    return null;
-  }
-}
-
-const FIREBASE_PROJECT_ID =
-  process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || 'solidev-electrosoft';
-const FIREBASE_API_KEY = process.env.VITE_FIREBASE_API_KEY || '';
-
-// Turn a Firestore REST value ({stringValue: ...}, {timestampValue: ...}, ...) into a plain JS value.
-function fromRestValue(value) {
-  if (!value || typeof value !== 'object') return undefined;
-  if ('stringValue' in value) return value.stringValue;
-  if ('booleanValue' in value) return value.booleanValue;
-  if ('integerValue' in value) return Number(value.integerValue);
-  if ('doubleValue' in value) return value.doubleValue;
-  if ('timestampValue' in value) return value.timestampValue;
-  if ('nullValue' in value) return null;
-  if ('arrayValue' in value) return (value.arrayValue.values || []).map(fromRestValue);
-  if ('mapValue' in value) {
-    const out = {};
-    Object.entries(value.mapValue.fields || {}).forEach(([k, v]) => {
-      out[k] = fromRestValue(v);
-    });
-    return out;
-  }
-  return undefined;
-}
-
-// Public read through the Firestore REST API. blogs, products and portfolios are
-// `allow read: if true` in firestore.rules, so the build needs no admin credentials.
-async function readCollectionRest(name) {
-  if (typeof fetch !== 'function') throw new Error('fetch is not available in this Node version');
-  const docs = [];
-  let pageToken = '';
-  do {
-    const params = new URLSearchParams({ pageSize: '300' });
-    if (pageToken) params.set('pageToken', pageToken);
-    if (FIREBASE_API_KEY) params.set('key', FIREBASE_API_KEY);
-    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${name}?${params}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`REST ${name} read failed: HTTP ${res.status}`);
-    const body = await res.json();
-    (body.documents || []).forEach((doc) => {
-      const data = {};
-      Object.entries(doc.fields || {}).forEach(([k, v]) => {
-        data[k] = fromRestValue(v);
-      });
-      docs.push({ id: doc.name.split('/').pop(), data });
-    });
-    pageToken = body.nextPageToken || '';
-  } while (pageToken);
-  return docs;
-}
-
-// Read a whole collection: admin SDK when it works, else the public REST API.
-// Throws only when both fail, so the caller can refuse to write an incomplete sitemap.
-async function readCollection(db, name) {
-  if (db) {
-    try {
-      const snap = await db.collection(name).get();
-      const docs = [];
-      snap.forEach((doc) => docs.push({ id: doc.id, data: doc.data() }));
-      return docs;
-    } catch (error) {
-      console.warn(`[sitemap] admin read of ${name} failed (${error.message}); using public REST read.`);
-    }
-  }
-  return readCollectionRest(name);
-}
-
 async function getDynamicUrls(db) {
   const dynamic = [];
   const failed = [];
-  const now = Date.now();
 
   try {
     const blogs = await readCollection(db, 'blogs');
     blogs.forEach(({ data }) => {
-      if (data.status !== 'Published' || data.isDeleted === true || !data.slug) return;
-      const publishMs = data.publishDate?.seconds ? data.publishDate.seconds * 1000 : new Date(data.publishDate || 0).getTime();
-      if (!publishMs || publishMs > now) return;
+      if (!isPublicBlog(data)) return;
       dynamic.push({
         loc: `/blog/${data.slug}`,
         lastmod: toIsoDate(data.updatedAt || data.publishDate),
