@@ -96,7 +96,7 @@ export const LEGAL_PAGES = {
       {
         heading: 'Changes to this policy',
         paragraphs: [
-          'If we change what we collect or how we use it, we will update this page and the date below. For important changes, the app will ask you to agree again.',
+          'If we change what we collect or how we use it, we will update this page and the "Last updated" date at the top. For important changes, the app will ask you to agree again.',
         ],
       },
       {

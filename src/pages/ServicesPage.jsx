@@ -19,7 +19,7 @@ import ModernHeader from '../components/layout/ModernHeader';
 import ModernFooter from '../components/layout/ModernFooter';
 import CTABanner from '../components/sections/CTABanner';
 import SocialProof from '../components/sections/SocialProof';
-import { FloatingCTA } from '../components/ui';
+import { BackToTop, FloatingCTA } from '../components/ui';
 import AIProjectAssistant from '../components/ai/AIProjectAssistant';
 import { useAIAssistant } from '../hooks/useAIAssistant';
 import { useSEO } from '../hooks/useSEO';
@@ -439,6 +439,7 @@ const Services = () => {
         />
       </main>
       <ModernFooter />
+      <BackToTop />
       <FloatingCTA onQuoteClick={openAI} />
       <AIProjectAssistant isOpen={isAIOpen} onClose={closeAI} />
     </>

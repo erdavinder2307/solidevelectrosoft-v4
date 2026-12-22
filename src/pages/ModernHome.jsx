@@ -13,7 +13,7 @@ import ModernTestimonials from '../components/sections/ModernTestimonials';
 import CTABanner from '../components/sections/CTABanner';
 import InsightsUpdates from '../components/sections/InsightsUpdates';
 import FeaturedVideos from '../components/sections/FeaturedVideos';
-import { FloatingCTA, SmartImage } from '../components/ui';
+import { BackToTop, FloatingCTA, SmartImage } from '../components/ui';
 import AIProjectAssistant from '../components/ai/AIProjectAssistant';
 import { useAIAssistant } from '../hooks/useAIAssistant';
 import { db } from '../config/firebase';
@@ -205,6 +205,7 @@ const ModernHome = () => {
         />
       </main>
       <ModernFooter onQuoteClick={openAI} />
+      <BackToTop />
       <FloatingCTA onQuoteClick={openAI} />
       
       {/* AI Project Requirements Assistant */}

@@ -8,7 +8,7 @@ import SocialProof from '../components/sections/SocialProof';
 import ModernTestimonials from '../components/sections/ModernTestimonials';
 import CTABanner from '../components/sections/CTABanner';
 import TechStack from '../components/sections/TechStack';
-import { FloatingCTA, SmartImage } from '../components/ui';
+import { BackToTop, FloatingCTA, SmartImage } from '../components/ui';
 import AIProjectAssistant from '../components/ai/AIProjectAssistant';
 import { useSEO } from '../hooks/useSEO';
 import { pageSEO } from '../utils/seo';
@@ -902,6 +902,7 @@ const ModernAbout = () => {
         />
       </main>
       <ModernFooter onQuoteClick={openAI} />
+      <BackToTop />
       <FloatingCTA onQuoteClick={openAI} />
       <AIProjectAssistant isOpen={isAIOpen} onClose={closeAI} />
 

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import ModernHeader from '../components/layout/ModernHeader';
 import ModernFooter from '../components/layout/ModernFooter';
 import ModernContactForm from '../components/ui/ModernContactForm';
-import { FloatingCTA } from '../components/ui';
+import { BackToTop, FloatingCTA } from '../components/ui';
 import AIProjectAssistant from '../components/ai/AIProjectAssistant';
 import { useAIAssistant } from '../hooks/useAIAssistant';
 import { trackContactPageViewed } from '../utils/analytics';
@@ -580,6 +580,7 @@ const ModernContact = () => {
         </section>
       </main>
       <ModernFooter />
+      <BackToTop />
       <FloatingCTA onQuoteClick={openAI} />
       <AIProjectAssistant isOpen={isAIOpen} onClose={closeAI} />
 

@@ -1,12 +1,14 @@
 .progress-wrap {
     position: fixed;
-    right: 50px;
-    bottom: 50px;
+    /* Left of the floating contact button, which sits in the corner and opens upwards. */
+    right: 110px;
+    bottom: 34px;
     height: 46px;
     width: 46px;
     cursor: pointer;
     display: block;
     border-radius: 50px;
+    background: #fff; /* keeps the dark arrow readable on the dark footer */
     box-shadow: inset  0 0 0 2px rgba(95, 58, 252,0.2);
     z-index: 99;
     opacity: 0;

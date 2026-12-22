@@ -380,8 +380,8 @@ img {
 -----------------------------------------*/
 @media (max-width: 767px) {
   .progress-wrap {
-    right: 15px;
-    bottom: 15px;
+    right: 84px;
+    bottom: 25px;
   }
 }
 
