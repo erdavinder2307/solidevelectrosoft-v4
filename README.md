@@ -158,3 +158,17 @@ All original assets (CSS, images, fonts, JavaScript) have been preserved from th
 ## License
 
 © 2024 Solidev Electrosoft (OPC) Pvt. Ltd. All rights reserved.
+
+## Link previews and page tags
+
+`npm run build` ends with `scripts/prerenderHead.js`. It writes one HTML file per sitemap URL with that page's
+own title, description, canonical and share tags (from `src/utils/pageMeta.js`), so LinkedIn, WhatsApp and crawlers
+that do not run JavaScript see the right preview. All other routes get `app-shell.html`.
+
+- **After publishing or editing a blog, product or portfolio, rebuild the site**, or its preview stays generic or old:
+  Actions → "Azure Static Web Apps CI/CD" → latest run on `main` → **Re-run all jobs** (about 2 minutes). Then check it:
+  `curl -s https://www.solidevelectrosoft.com/blog/<slug> | grep -E '<title>|og:'`
+- A blog scheduled for later needs the rebuild after its publish time.
+- A new fixed route in the sitemap needs an entry in `staticRouteSEO`, or the build stops.
+- If Firestore cannot be read, the build stops and the live site stays as it is.
+- Tests: `npm run test:prerender`

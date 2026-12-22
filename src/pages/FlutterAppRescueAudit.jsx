@@ -11,6 +11,7 @@ import {
 import ModernHeader from '../components/layout/ModernHeader';
 import ModernFooter from '../components/layout/ModernFooter';
 import { useSEO } from '../hooks/useSEO';
+import { pageSEO } from '../utils/seo';
 import { getCommonSchemas, generateBreadcrumbSchema } from '../utils/structuredData';
 import { trackCTAClick } from '../utils/analytics';
 
@@ -93,11 +94,7 @@ const SectionHeading = ({ children }) => (
  */
 const FlutterAppRescueAudit = () => {
   useSEO({
-    title: 'Flutter App Rescue Audit ($149)',
-    description:
-      'Fixed-price Flutter app audit for $149. In 3 working days from repo access you get a ranked top-10 problem report and a fix plan with a price per item. The $149 is credited to any fixes you order within 30 days.',
-    canonical: '/flutter-app-rescue-audit',
-    ogType: 'website',
+    ...pageSEO.flutterAppRescueAudit,
     schemas: [
       ...getCommonSchemas(),
       generateBreadcrumbSchema([

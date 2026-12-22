@@ -13,6 +13,7 @@ import { trackPortfolioViewed, trackExternalLinkClicked } from '../utils/analyti
 import { useSEO } from '../hooks/useSEO';
 import { generateBreadcrumbSchema } from '../utils/structuredData';
 import { siteConfig } from '../utils/seo';
+import { portfolioSEO } from '../utils/pageMeta';
 
 /**
  * Portfolio Details Page
@@ -26,17 +27,6 @@ const PortfolioDetails = () => {
   const [error, setError] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-
-  const resolveCanonicalPath = (canonicalUrl, fallbackPath) => {
-    if (!canonicalUrl) return fallbackPath;
-    if (canonicalUrl.startsWith('/')) return canonicalUrl;
-    try {
-      const parsed = new URL(canonicalUrl);
-      return `${parsed.pathname}${parsed.search}`;
-    } catch {
-      return fallbackPath;
-    }
-  };
 
   useEffect(() => {
     fetchProject();
@@ -105,20 +95,22 @@ const PortfolioDetails = () => {
   };
 
   // Dynamic SEO based on project data
-  const projectPath = project ? `/portfolio/${project.slug || project.id}` : '/portfolio';
+  const seo = project
+    ? portfolioSEO(project)
+    : {
+        title: 'Portfolio Project',
+        description: 'View this software development project from Solidev Electrosoft',
+        canonical: '/portfolio',
+        ogType: 'article',
+      };
 
   useSEO({
-    title: project ? (project.metaTitle || `${project.title} | Portfolio`) : 'Portfolio Project',
-    description: project?.metaDescription || project?.description || 'View this software development project from Solidev Electrosoft',
-    keywords: project?.seoKeywords || undefined,
-    canonical: project ? resolveCanonicalPath(project.canonicalUrl, projectPath) : '/portfolio',
-    ogImage: project?.ogImage || project?.thumbnailUrl || project?.logo,
-    ogType: 'article',
+    ...seo,
     schemas: project ? [
       generateBreadcrumbSchema([
         { name: 'Home', url: `${siteConfig.siteUrl}/` },
         { name: 'Portfolio', url: `${siteConfig.siteUrl}/portfolio` },
-        { name: project.title, url: `${siteConfig.siteUrl}${resolveCanonicalPath(project.canonicalUrl, projectPath)}` },
+        { name: project.title, url: `${siteConfig.siteUrl}${seo.canonical}` },
       ]),
     ] : [],
   });

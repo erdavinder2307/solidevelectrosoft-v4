@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ModernHeader, ModernFooter } from '../components/layout';
 import { useSEO } from '../hooks/useSEO';
+import { legalPageSEO } from '../utils/pageMeta';
 import { getCommonSchemas, generateBreadcrumbSchema } from '../utils/structuredData';
 import { LEGAL_PAGES, PROTECH_WORTH } from '../data/protechWorthLegal';
 
@@ -22,10 +23,7 @@ const ProtechWorthLegal = ({ page }) => {
   const path = `${BASE}/${content.slug}`;
 
   useSEO({
-    title: content.seoTitle,
-    description: content.description,
-    canonical: path,
-    ogType: 'article',
+    ...legalPageSEO(BASE, content),
     schemas: [
       ...getCommonSchemas(),
       generateBreadcrumbSchema([

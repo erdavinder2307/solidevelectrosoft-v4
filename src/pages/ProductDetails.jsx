@@ -12,6 +12,7 @@ import { trackProductViewed, trackProductScreenshotsOpened, trackExternalLinkCli
 import { useSEO } from '../hooks/useSEO';
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from '../utils/structuredData';
 import { siteConfig } from '../utils/seo';
+import { productSEO } from '../utils/pageMeta';
 
 // Store links that are not part of the product record, keyed by product id or slug.
 const GALAXY_STORE_URLS = {
@@ -32,17 +33,6 @@ const ProductDetails = () => {
   const [error, setError] = useState(null);
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-
-  const resolveCanonicalPath = (canonicalUrl, fallbackPath) => {
-    if (!canonicalUrl) return fallbackPath;
-    if (canonicalUrl.startsWith('/')) return canonicalUrl;
-    try {
-      const parsed = new URL(canonicalUrl);
-      return `${parsed.pathname}${parsed.search}`;
-    } catch {
-      return fallbackPath;
-    }
-  };
 
   useEffect(() => {
     fetchProduct();
@@ -104,24 +94,24 @@ const ProductDetails = () => {
   }, [id, navigate, product]);
 
   // SEO: always call hook at top-level with dynamic data
-  const productPath = product ? `/product/${product.slug || product.id}` : '/products';
+  const seo = product
+    ? productSEO(product)
+    : {
+        title: 'Product Details',
+        description: 'Detailed view of a software product by Solidev Electrosoft.',
+        canonical: '/products',
+        ogType: 'product',
+      };
 
   useSEO({
-    title: product ? (product.metaTitle || product.title) : 'Product Details',
-    description: product
-      ? (product.metaDescription || product.description || `${product.title} - Custom software application by Solidev Electrosoft`)
-      : 'Detailed view of a software product by Solidev Electrosoft.',
-    keywords: product?.seoKeywords || undefined,
-    canonical: product ? resolveCanonicalPath(product.canonicalUrl, productPath) : '/products',
-    ogImage: product?.ogImage || product?.thumbnailUrl || product?.logo,
-    ogType: 'product',
+    ...seo,
     schemas: product
       ? [
           generateSoftwareApplicationSchema(product),
           generateBreadcrumbSchema([
             { name: 'Home', url: `${siteConfig.siteUrl}/` },
             { name: 'Products', url: `${siteConfig.siteUrl}/products` },
-            { name: product.title, url: `${siteConfig.siteUrl}${resolveCanonicalPath(product.canonicalUrl, productPath)}` },
+            { name: product.title, url: `${siteConfig.siteUrl}${seo.canonical}` },
           ]),
         ]
       : [],

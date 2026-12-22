@@ -139,6 +139,22 @@ export const pageSEO = {
     canonical: '/faq',
     ogType: 'website',
   },
+
+  flutterAppRescueAudit: {
+    title: 'Flutter App Rescue Audit ($149)',
+    description:
+      'Fixed-price Flutter app audit for $149. In 3 working days from repo access you get a ranked top-10 problem report and a fix plan with a price per item. The $149 is credited to any fixes you order within 30 days.',
+    canonical: '/flutter-app-rescue-audit',
+    ogType: 'website',
+  },
+
+  blog: {
+    title: 'Blog',
+    description: 'Latest articles and updates from Solidev Electrosoft. Insights on software development, AI, and digital transformation.',
+    canonical: '/blog',
+    ogType: 'website',
+  },
+
   decidemateSupport: {
     title: 'DecideMate Pro Support | Solidev Electrosoft',
     description: 'Get help with the DecideMate Pro app: email support with a reply within one working day, account deletion and common questions.',

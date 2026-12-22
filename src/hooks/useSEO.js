@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { generateCanonicalURL, generateTitle, siteConfig } from '../utils/seo';
+import { buildHeadTags } from '../utils/pageMeta';
 
 /**
  * Set document title
@@ -93,66 +93,15 @@ export const useSEO = (config = {}) => {
   }, [location.pathname]);
 
   useEffect(() => {
-    const {
-      title,
-      description,
-      keywords,
-      canonical,
-      ogImage,
-      ogType = 'website',
-      schemas = [],
-      robots = 'index, follow',
-    } = config;
-    const resolvedOgImage = ogImage || siteConfig.defaultOgImage;
-    
-    // Set title
+    const { schemas = [] } = config;
+    const { title, canonical, metas } = buildHeadTags(config, location.pathname);
+
     if (title) {
-      setTitle(generateTitle(title));
+      setTitle(title);
     }
-    
-    // Set meta description
-    if (description) {
-      setMetaTag('description', description);
-    }
-    
-    // Set keywords (optional, mostly deprecated but doesn't hurt)
-    if (keywords) {
-      setMetaTag('keywords', keywords);
-    }
-    
-    // Set robots
-    setMetaTag('robots', robots);
-    
-    // Set canonical URL
-    const canonicalURL = generateCanonicalURL(canonical || location.pathname);
-    setCanonical(canonicalURL);
-    
-    // Open Graph tags
-    if (title) {
-      setMetaTag('og:title', generateTitle(title), true);
-    }
-    if (description) {
-      setMetaTag('og:description', description, true);
-    }
-    setMetaTag('og:site_name', siteConfig.siteName, true);
-    setMetaTag('og:type', ogType, true);
-    setMetaTag('og:locale', 'en_US', true);
-    setMetaTag('og:url', canonicalURL, true);
-    setMetaTag('og:image', resolvedOgImage, true);
-    setMetaTag('og:image:width', '1200', true);
-    setMetaTag('og:image:height', '630', true);
-    
-    // Twitter Card tags
-    setMetaTag('twitter:card', 'summary_large_image');
-    setMetaTag('twitter:site', siteConfig.twitterHandle);
-    if (title) {
-      setMetaTag('twitter:title', generateTitle(title));
-    }
-    if (description) {
-      setMetaTag('twitter:description', description);
-    }
-    setMetaTag('twitter:image', resolvedOgImage);
-    
+    setCanonical(canonical);
+    metas.forEach(({ attr, key, content }) => setMetaTag(key, content, attr === 'property'));
+
     // Inject structured data
     if (schemas && schemas.length > 0) {
       injectStructuredData(schemas);
