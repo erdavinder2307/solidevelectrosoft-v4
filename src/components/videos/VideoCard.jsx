@@ -67,6 +67,7 @@ const VideoCard = ({ video, onClick }) => {
           }}
         />
 
+        {/* SmartImage puts its <img> at z-index 2, so the icon and badges need 3 to show. */}
         {/* Play Icon Overlay */}
         <div
           style={{
@@ -74,6 +75,7 @@ const VideoCard = ({ video, onClick }) => {
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
+            zIndex: 3,
             width: '60px',
             height: '60px',
             background: 'rgba(255, 0, 0, 0.9)',
@@ -95,6 +97,7 @@ const VideoCard = ({ video, onClick }) => {
             style={{
               position: 'absolute',
               top: '12px',
+              zIndex: 3,
               right: '12px',
               background: '#f59e0b',
               color: '#ffffff',
@@ -116,6 +119,7 @@ const VideoCard = ({ video, onClick }) => {
             style={{
               position: 'absolute',
               top: '12px',
+              zIndex: 3,
               left: '12px',
               background: 'rgba(0, 0, 0, 0.7)',
               backdropFilter: 'blur(10px)',
