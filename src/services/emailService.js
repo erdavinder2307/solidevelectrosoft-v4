@@ -6,12 +6,13 @@ const SENT_MESSAGE = 'Thank you for your message! We will get back to you within
 // templates and sends the submitter's confirmation itself; this client only picks a use case
 // and passes the field values. Never throws: failures come back as { success: false }.
 class EmailService {
-  async send(useCase, fields, sendConfirmation) {
+  // turnstileToken: one-time Cloudflare Turnstile token from the form's widget (see components/ui/Turnstile.jsx).
+  async send(useCase, fields, sendConfirmation, turnstileToken) {
     try {
       const response = await fetch(environment.emailApi.sendUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ useCase, fields, sendConfirmation }),
+        body: JSON.stringify({ useCase, fields, sendConfirmation, turnstileToken: turnstileToken || undefined }),
       });
       if (!response.ok) {
         console.error('Email API: send failed with status', response.status);
@@ -24,7 +25,7 @@ class EmailService {
     }
   }
 
-  sendContactFormEmail({ name, email, phone, subject, projectType, budget, message }) {
+  sendContactFormEmail({ name, email, phone, subject, projectType, budget, message, turnstileToken }) {
     return this.send(
       'website-contact',
       {
@@ -36,12 +37,13 @@ class EmailService {
         budget: budget || undefined,
         message,
       },
-      true
+      true,
+      turnstileToken
     );
   }
 
-  sendCallbackRequest({ name, phone, message }) {
-    return this.send('website-callback', { name, phone, message: message || undefined }, false);
+  sendCallbackRequest({ name, phone, message, turnstileToken }) {
+    return this.send('website-callback', { name, phone, message: message || undefined }, false, turnstileToken);
   }
 }
 

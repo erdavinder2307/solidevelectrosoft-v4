@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { trackContactFormStarted, trackContactFormSubmitted, trackWhatsAppClicked } from '../../utils/analytics';
 import emailService from '../../services/emailService';
+import { useTurnstile } from './useTurnstile';
 
 /**
  * Modern Contact Form Component
@@ -22,6 +23,7 @@ const ModernContactForm = ({
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const ts = useTurnstile(); // Cloudflare bot check
   const [submitStatus, setSubmitStatus] = useState(null);
   const formStartedRef = useRef(false); // Track if user started form
 
@@ -68,6 +70,7 @@ const ModernContactForm = ({
       const labelOf = (options, value) =>
         value ? options.find((option) => option.value === value)?.label || value : undefined;
       const result = await emailService.sendContactFormEmail({
+        turnstileToken: ts.token,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
@@ -109,6 +112,7 @@ const ModernContactForm = ({
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
+      ts.reset(); // tokens work once
     }
   };
 
@@ -337,9 +341,10 @@ const ModernContactForm = ({
         </div>
 
         {/* Submit Button */}
+        {ts.widget}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !ts.canSend}
           className="modern-btn modern-btn-primary modern-btn-lg"
           style={{
             width: '100%',
