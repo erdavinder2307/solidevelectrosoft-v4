@@ -44,46 +44,25 @@ npm install
 
 ### 2.1 Set Anthropic API Key
 ```bash
-firebase functions:config:set anthropic.key="YOUR_ANTHROPIC_API_KEY"
+firebase functions:secrets:set ANTHROPIC_API_KEY
 ```
 
 Get your API key from: https://console.anthropic.com/settings/keys
 
-### 2.2 Set Email Credentials
+### 2.2 Set the Email Connection String
 ```bash
-firebase functions:config:set email.user="your-email@gmail.com" email.pass="YOUR_APP_PASSWORD"
+firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING
 ```
 
-**For Gmail App Password:**
-1. Go to https://myaccount.google.com/security
-2. Enable 2-Factor Authentication
-3. Go to "App passwords"
-4. Generate password for "Mail"
-5. Use that 16-character password
+See [AZURE_EMAIL_INTEGRATION.md](../azure/AZURE_EMAIL_INTEGRATION.md).
 
-**Alternative Email Providers:**
-- SendGrid
-- Mailgun
-- AWS SES
-- Update `functions/email/sendRequirements.js` accordingly
-
-### 2.3 Verify Config
+### 2.3 Verify
 ```bash
-firebase functions:config:get
+firebase functions:secrets:get ANTHROPIC_API_KEY
+firebase functions:secrets:get AZURE_EMAIL_CONNECTION_STRING
 ```
 
-Should show:
-```json
-{
-  "anthropic": {
-    "key": "sk-ant-..."
-  },
-  "email": {
-    "user": "your-email@gmail.com",
-    "pass": "xxxx xxxx xxxx xxxx"
-  }
-}
-```
+Each lists its versions, not the value. Redeploy the functions after changing a secret.
 
 ---
 
@@ -188,14 +167,14 @@ GitHub Actions will automatically deploy.
 ### Issue: "Anthropic API key not configured"
 **Solution:**
 ```bash
-firebase functions:config:set anthropic.key="YOUR_KEY"
+firebase functions:secrets:set ANTHROPIC_API_KEY
 firebase deploy --only functions
 ```
 
-### Issue: "Email configuration missing"
+### Issue: "Azure Communication Services configuration missing"
 **Solution:**
 ```bash
-firebase functions:config:set email.user="EMAIL" email.pass="PASSWORD"
+firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING
 firebase deploy --only functions
 ```
 

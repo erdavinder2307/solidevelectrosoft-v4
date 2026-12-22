@@ -183,14 +183,13 @@ firebase init
 
 ### 2. API Keys
 ```bash
-firebase functions:config:set anthropic.key="sk-ant-YOUR_KEY"
-firebase functions:config:set email.user="your-email@gmail.com"
-firebase functions:config:set email.pass="YOUR_APP_PASSWORD"
+firebase functions:secrets:set ANTHROPIC_API_KEY
+firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING
 ```
 
 Get keys from:
 - Anthropic: https://console.anthropic.com/settings/keys
-- Gmail App Password: https://myaccount.google.com/apppasswords
+- Azure Communication Services connection string: Azure portal
 
 ### 3. Deploy Functions
 ```bash
@@ -326,9 +325,8 @@ solidevelectrosoft-v4/
 
 3. **Configure API Keys:**
    ```bash
-   firebase functions:config:set anthropic.key="YOUR_ANTHROPIC_KEY"
-   firebase functions:config:set email.user="YOUR_GMAIL"
-   firebase functions:config:set email.pass="YOUR_APP_PASSWORD"
+   firebase functions:secrets:set ANTHROPIC_API_KEY
+   firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING
    ```
 
 4. **Deploy Functions:**

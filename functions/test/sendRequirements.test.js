@@ -9,10 +9,10 @@ Module._load = function (request, parent, isMain) {
   if (request === '@azure/communication-email') {
     return { EmailClient: class { async beginSend(msg) { sent.push(msg); return { pollUntilDone: async () => ({ id: 'm1' }) }; } } };
   }
-  if (request === 'firebase-functions') return { config: () => ({ azure: { email: { connection_string: 'x' } } }) };
   if (request.endsWith('pdf/requirementsPdf')) return { generateRequirementsPDF: async () => Buffer.from('pdf') };
   return realLoad.apply(this, arguments);
 };
+process.env.AZURE_EMAIL_CONNECTION_STRING = 'x'; // Secret Manager values arrive as env vars at runtime
 const { sendRequirementsEmail } = require('../email/sendRequirements');
 Module._load = realLoad;
 
