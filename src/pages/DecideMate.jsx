@@ -139,14 +139,15 @@ export const DecideMatePrivacy = () => (
         the time of day, whether it is a weekday or weekend, and your country setting.
       </li>
       <li>
-        <strong>When the app shows what people usually pick:</strong> the title and options of that decision. This
-        estimate always comes from our server.
+        <strong>When you open a decision with two or more options:</strong> its title and options are sent
+        automatically to estimate what people usually pick, unless the app already has an estimate for it. This
+        includes decisions you typed yourself. The estimate always comes from our server.
       </li>
     </ul>
     <p>
       Our server passes this text to our AI provider, Anthropic, to get the answer. We do not store the text or use it
       for advertising. We keep only the date and the number of AI requests for each account, to apply a daily
-      limit. If you are not signed in, the app creates an anonymous account for this.
+      limit. If you are not signed in, the app creates a guest account for this. It has no name or email address.
     </p>
 
     <h3 className="mt-40">Calendar cards (iPhone, optional)</h3>
@@ -168,15 +169,19 @@ export const DecideMatePrivacy = () => (
     <p>
       Sign-in, the profile and the profile photo are handled by Google Firebase (Authentication, Cloud Firestore and
       Cloud Storage) on our behalf. AI requests go through Google Firebase (Cloud Functions) to
-      Anthropic. If you sign in with Google or Apple, their own privacy policies also apply to that sign-in.
+      Anthropic. To block misuse, Firebase App Check asks Apple (App Attest or DeviceCheck) or Google (Play Integrity)
+      to confirm that a request comes from the real app on a real device. If you sign in with Google or Apple,
+      their own privacy policies also apply to that sign-in.
     </p>
 
     <h3 className="mt-40">How long we keep it and how to delete it</h3>
     <p>
       We keep your account until you delete it. In the app, open Profile and tap Delete account: your sign-in, your
       profile and your profile photo are deleted straight away. The AI request count (a date and a number)
-      stays until you ask us to remove it. Uninstalling the app removes the decisions stored on
-      your phone. You can also email <MailLink /> to ask for a copy of your data, a correction or deletion; we reply
+      stays until you ask us to remove it. Guests do not have
+      this button. The first time you sign in with Google or Apple, your guest account becomes that account, and you can
+      then delete it the same way. A guest account has no name or email address, so we cannot find it from an email.
+      Uninstalling the app removes the decisions stored on your phone. You can also email <MailLink /> to ask for a copy of your data, a correction or deletion; we reply
       within one working day.
     </p>
 
