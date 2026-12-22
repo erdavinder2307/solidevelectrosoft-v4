@@ -24,17 +24,7 @@ const FacebookIcon = () => (
   </svg>
 );
 import { recordShare } from '../../services/feedService';
-
-function getPostUrl(post) {
-  const base   = window.location.origin;
-  const source = post.source || 'feed';
-  const { type, slug, relatedProductSlug } = post;
-  if (source === 'blog' || type === 'blog_article') return `${base}/blog/${slug}`;
-  if ((type === 'product_update' || type === 'feature_release') && relatedProductSlug) {
-    return `${base}/products/${relatedProductSlug}`;
-  }
-  return `${base}/updates/${slug}`;
-}
+import { getFeedItemPath } from '../../utils/feedUrl';
 
 const SHARE_PLATFORMS = (postUrl, title) => {
   const eu = encodeURIComponent(postUrl);
@@ -80,7 +70,7 @@ const SHARE_PLATFORMS = (postUrl, title) => {
 
 const FeedShareModal = ({ post, onClose }) => {
   const [copied, setCopied] = useState(false);
-  const postUrl  = getPostUrl(post);
+  const postUrl  = `${window.location.origin}${getFeedItemPath(post)}`;
   const feedId   = post.feedId || post.id;
   const source   = post.source || 'feed';
   const platforms = SHARE_PLATFORMS(postUrl, post.title);

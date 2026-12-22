@@ -5,20 +5,21 @@
  *
  * Routing logic:
  *   blog_article    → /blog/:slug
- *   product_update  → /products/:relatedProductSlug (fallback /updates/:slug)
- *   feature_release → /products/:relatedProductSlug (fallback /updates/:slug)
+ *   product_update  → /product/:relatedProductSlug (fallback /updates/:slug)
+ *   feature_release → /product/:relatedProductSlug (fallback /updates/:slug)
  *   company_update  → /updates/:slug
  *   founder_insight → /updates/:slug
  *   milestone       → /updates/:slug
  */
 import React, { useState, useCallback, lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Heart, MessageCircle, Share2, Package, Rocket,
   Lightbulb, FileText, Building2, Trophy, Pin,
   ExternalLink,
 } from 'lucide-react';
 import { toggleLike } from '../../services/feedService';
+import { getFeedItemPath } from '../../utils/feedUrl';
 
 const FeedCommentModal = lazy(() => import('../ui/FeedCommentModal'));
 const FeedShareModal   = lazy(() => import('../ui/FeedShareModal'));
@@ -34,22 +35,6 @@ const TYPE_CONFIG = {
 };
 
 const DEFAULT_TYPE = TYPE_CONFIG.company_update;
-
-// ─── Routing helper ──────────────────────────────────────────────────────────
-function getItemUrl(item) {
-  const { type, slug, relatedProductSlug, relatedProductId } = item;
-  switch (type) {
-    case 'blog_article':
-      return `/blog/${slug}`;
-    case 'product_update':
-    case 'feature_release':
-      if (relatedProductSlug) return `/products/${relatedProductSlug}`;
-      if (relatedProductId)   return `/product/${relatedProductId}`;
-      return `/updates/${slug}`;
-    default:
-      return `/updates/${slug}`;
-  }
-}
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 function formatDate(date) {
@@ -97,13 +82,11 @@ const FeedItem = ({ item, isLiked: initialLiked, onLikeChange }) => {
 
   const typeConfig = TYPE_CONFIG[item.type] || DEFAULT_TYPE;
   const { Icon } = typeConfig;
-  const itemUrl = getItemUrl(item);
-
-  const handleNavigate = useCallback(() => navigate(itemUrl), [navigate, itemUrl]);
+  const itemUrl = getFeedItemPath(item);
 
   const handleProductClick = useCallback((e) => {
     e.stopPropagation();
-    if (item.relatedProductSlug) navigate(`/products/${item.relatedProductSlug}`);
+    if (item.relatedProductSlug) navigate(`/product/${item.relatedProductSlug}`);
     else if (item.relatedProductId) navigate(`/product/${item.relatedProductId}`);
   }, [navigate, item.relatedProductSlug, item.relatedProductId]);
 
@@ -166,13 +149,13 @@ const FeedItem = ({ item, isLiked: initialLiked, onLikeChange }) => {
             </div>
 
             {/* Title */}
-            <button
+            <Link
               className="feed-item__title"
-              onClick={handleNavigate}
+              to={itemUrl}
               aria-label={`Read: ${item.title}`}
             >
               {item.title}
-            </button>
+            </Link>
 
             {/* Summary */}
             {item.summary && (
@@ -234,14 +217,14 @@ const FeedItem = ({ item, isLiked: initialLiked, onLikeChange }) => {
               <div className="feed-action-separator" aria-hidden="true" />
 
               {/* Read more */}
-              <button
+              <Link
                 className="feed-item__read-more"
-                onClick={handleNavigate}
+                to={itemUrl}
                 aria-label={`Read more about ${item.title}`}
               >
                 Read more
                 <ExternalLink size={12} aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </div>
 

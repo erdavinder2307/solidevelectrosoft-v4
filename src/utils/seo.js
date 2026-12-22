@@ -13,13 +13,14 @@
 export const siteConfig = {
   siteName: 'Solidev Electrosoft',
   siteUrl: 'https://www.solidevelectrosoft.com',
-  defaultOgImage: 'https://www.solidevelectrosoft.com/assets/img/og-image.png',
+  defaultOgImage: 'https://www.solidevelectrosoft.com/assets/img/og-share-1200x630.png',
+  defaultOgImageSize: { width: '1200', height: '630' },
   defaultTitle: 'Solidev Electrosoft | Custom Software Development & AI Solutions',
   titleTemplate: '%s | Solidev Electrosoft',
   defaultDescription: 'Expert custom software development, mobile apps, AI solutions, and MVP development. 13+ years experience building scalable applications for startups and enterprises.',
-  twitterHandle: '@solidevelectrosoft',
+  twitterHandle: '@solidevltd',
   social: {
-    linkedin: 'https://www.linkedin.com/company/solidev-electrosoft',
+    linkedin: 'https://www.linkedin.com/company/solidev-electrosoft-opc-private-limited/',
     github: 'https://github.com/solidevelectrosoft',
   },
   organization: {

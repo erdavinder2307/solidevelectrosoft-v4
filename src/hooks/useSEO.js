@@ -100,6 +100,10 @@ export const useSEO = (config = {}) => {
       setTitle(title);
     }
     setCanonical(canonical);
+    // A page image has no size tags; drop the ones a previous page with the default image left behind.
+    if (!metas.some(({ key }) => key === 'og:image:width')) {
+      document.head.querySelectorAll('meta[property^="og:image:"]').forEach((meta) => meta.remove());
+    }
     metas.forEach(({ attr, key, content }) => setMetaTag(key, content, attr === 'property'));
 
     // Inject structured data

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
 
 // Import scroll restoration
 import ScrollRestorationManager from './components/ScrollRestorationManager';
@@ -30,6 +30,7 @@ import {
 // Import product and portfolio details pages
 import ProductDetails from './pages/ProductDetails';
 import PortfolioDetails from './pages/PortfolioDetails';
+import NotFound from './pages/NotFound';
 
 // Import videos page
 import Videos from './pages/Videos';
@@ -101,6 +102,12 @@ function RouteTracker() {
   return null;
 }
 
+// Old product links used /products/<name>; the page lives at /product/<name>.
+function ProductRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/product/${encodeURIComponent(id)}`} replace />;
+}
+
 function App() {
   useEffect(() => {
     // GA scripts are loaded in index.html — no dynamic injection needed here.
@@ -138,6 +145,7 @@ function App() {
           <Routes>
             {/* Main Routes */}
             <Route path="/" element={<HomePage />} />
+            <Route path="/index.html" element={<Navigate to="/" replace />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/about.html" element={<AboutPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
@@ -150,6 +158,7 @@ function App() {
             <Route path="/faq.html" element={<Faq />} />
             <Route path="/products" element={<ModernProducts />} />
             <Route path="/products.html" element={<ModernProducts />} />
+            <Route path="/products/:id" element={<ProductRedirect />} />
             <Route path="/product/:id" element={<ProductDetails />} />
             <Route path="/decidemate/support" element={<DecideMateSupport />} />
             <Route path="/decidemate/privacy" element={<DecideMatePrivacy />} />
@@ -199,6 +208,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
       </Router>

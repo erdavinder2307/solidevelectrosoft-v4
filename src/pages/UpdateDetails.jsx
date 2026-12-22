@@ -2,7 +2,7 @@
  * UpdateDetails Page
  * Handles /updates/:slug routes for company_update, founder_insight, milestone types.
  * Blog articles are handled by the existing /blog/:slug route.
- * Product updates/feature releases that have a relatedProductSlug route to /products/:slug.
+ * Product updates/feature releases that have a relatedProductSlug route to /product/:slug.
  */
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -65,7 +65,7 @@ const UpdateDetails = () => {
           }
           // Redirect product/feature to product page if slug available
           if ((data.type === 'product_update' || data.type === 'feature_release') && data.relatedProductSlug) {
-            navigate(`/products/${data.relatedProductSlug}`, { replace: true });
+            navigate(`/product/${data.relatedProductSlug}`, { replace: true });
             return;
           }
           setPost({ id: d.id, ...data, publishedDate: toDate(data.publishedDate) });
