@@ -56,7 +56,7 @@ const Contact = () => {
           message: ''
         });
       } else {
-        setResponseMessage(SEND_FAILED_MESSAGE);
+        setResponseMessage(ts.failureMessage(result, SEND_FAILED_MESSAGE));
         setShowResponse(true);
       }
     } catch (error) {

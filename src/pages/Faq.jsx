@@ -106,7 +106,7 @@ const Faq = () => {
         setShowResponse(true);
         setFormData({ name: '', email: '', message: '' });
       } else {
-        setResponseMessage(sendFailedMessage);
+        setResponseMessage(ts.failureMessage(result, sendFailedMessage));
         setShowResponse(true);
       }
     } catch (error) {

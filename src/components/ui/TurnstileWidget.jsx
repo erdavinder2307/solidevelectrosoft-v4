@@ -6,6 +6,7 @@ import { environment } from '../../config/environment';
 // Docs: https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const LOAD_TIMEOUT_MS = 12000;
 let scriptPromise = null;
 
 function loadTurnstile() {
@@ -35,9 +36,29 @@ function TurnstileWidget({ onToken, onFail, resetRef }) {
   useEffect(() => {
     let widgetId = null;
     let cancelled = false;
+    let loaded = false;
+    // A new widget starts clean: nothing is left over from an earlier one (the call-back form opens and closes).
+    cb.current.onToken(null);
+    cb.current.onFail(false);
+
+    // A blocked script can hang without an error. Compare with the start time, because timers pause in a sleeping tab.
+    const deadline = Date.now() + LOAD_TIMEOUT_MS;
+    let timer = null;
+    const checkDeadline = () => {
+      clearTimeout(timer);
+      if (cancelled || loaded) return;
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) cb.current.onFail(true);
+      else timer = setTimeout(checkDeadline, remaining);
+    };
+    checkDeadline();
+    document.addEventListener('visibilitychange', checkDeadline);
+
     loadTurnstile()
       .then((api) => {
         if (cancelled || !boxRef.current) return;
+        loaded = true;
+        cb.current.onFail(false); // it may arrive after the deadline
         widgetId = api.render(boxRef.current, {
           sitekey: environment.turnstileSiteKey,
           callback: (t) => { cb.current.onFail(false); cb.current.onToken(t); },
@@ -49,6 +70,8 @@ function TurnstileWidget({ onToken, onFail, resetRef }) {
       .catch(() => { if (!cancelled) cb.current.onFail(true); });
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkDeadline);
       resetRef.current = () => {};
       if (widgetId !== null && window.turnstile) window.turnstile.remove(widgetId);
     };

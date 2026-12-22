@@ -6,7 +6,7 @@ const SENT_MESSAGE = 'Thank you for your message! We will get back to you within
 // templates and sends the submitter's confirmation itself; this client only picks a use case
 // and passes the field values. Never throws: failures come back as { success: false }.
 class EmailService {
-  // turnstileToken: one-time Cloudflare Turnstile token from the form's widget (see components/ui/Turnstile.jsx).
+  // turnstileToken: one-time Cloudflare Turnstile token from the form's widget (see components/ui/TurnstileWidget.jsx).
   async send(useCase, fields, sendConfirmation, turnstileToken) {
     try {
       const response = await fetch(environment.emailApi.sendUrl, {
@@ -16,7 +16,7 @@ class EmailService {
       });
       if (!response.ok) {
         console.error('Email API: send failed with status', response.status);
-        return { success: false };
+        return { success: false, securityCheckFailed: response.status === 403 };
       }
       return { success: true, message: SENT_MESSAGE };
     } catch (error) {

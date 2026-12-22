@@ -8,6 +8,8 @@ import { useTurnstile } from './useTurnstile';
  * Modern Contact Form Component
  * Optimized for conversion with WhatsApp integration
  */
+const SEND_FAILED_MESSAGE = 'Something went wrong. Please try again or contact us directly.';
+
 const ModernContactForm = ({
   onSubmit,
   whatsappNumber = "919115866828",
@@ -25,6 +27,7 @@ const ModernContactForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const ts = useTurnstile(); // Cloudflare bot check
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(SEND_FAILED_MESSAGE);
   const formStartedRef = useRef(false); // Track if user started form
 
   const projectTypes = [
@@ -63,6 +66,7 @@ const ModernContactForm = ({
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setErrorMessage(SEND_FAILED_MESSAGE);
 
     try {
       // Send through the Solidev email API: it owns the recipients and templates and emails
@@ -80,6 +84,7 @@ const ModernContactForm = ({
       });
 
       if (!result.success) {
+        setErrorMessage(ts.failureMessage(result, SEND_FAILED_MESSAGE));
         throw new Error('Failed to submit form');
       }
 
@@ -193,7 +198,7 @@ const ModernContactForm = ({
             <line x1="15" y1="9" x2="9" y2="15"/>
             <line x1="9" y1="9" x2="15" y2="15"/>
           </svg>
-          <span>Something went wrong. Please try again or contact us directly.</span>
+          <span>{errorMessage}</span>
         </motion.div>
       )}
 

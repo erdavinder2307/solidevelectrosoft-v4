@@ -54,7 +54,7 @@ const FloatingMenu = () => {
         setSubmitStatus({ type: 'success', message: result.message });
         form.reset();
       } else {
-        setSubmitStatus({ type: 'error', message: SEND_FAILED_MESSAGE });
+        setSubmitStatus({ type: 'error', message: ts.failureMessage(result, SEND_FAILED_MESSAGE) });
       }
     } catch (error) {
       console.error('Query form submission error:', error);
@@ -153,7 +153,8 @@ const FloatingMenu = () => {
                   {submitStatus.message}
                 </div>
               )}
-              {ts.widget}
+              {/* Mounted only while open, so pages do not load the security check until it is needed. */}
+              {isModalOpen && ts.widget}
               <button type="submit" className="submit-btn" disabled={isSubmitting || !ts.canSend}>
                 {isSubmitting ? 'Sending...' : 'Submit Query'}
               </button>
