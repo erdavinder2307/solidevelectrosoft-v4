@@ -1,7 +1,8 @@
 /**
  * Products Data (fallback)
- * Shown only when the Firestore `products` collection cannot be loaded.
- * Keep it in line with the live products in the admin (title, short description, status, links).
+ * Shown on the home page only when the Firestore `products` collection cannot be loaded.
+ * Keep it in line with the active products in the admin, in display order (title, short description, category,
+ * featured, links): the home page counts category and featured, and shows the first six.
  * No icons or screenshots here: the cards show their built-in placeholder instead of broken images.
  */
 
@@ -11,6 +12,7 @@ const productsData = [
     slug: 'solidev-store',
     name: 'Solidev Store',
     description: 'An independent app marketplace that makes discovering and installing apps simple, transparent and reliable.',
+    category: 'Web & Mobile',
     platform: ['Web', 'Mobile'],
     status: 'LIVE',
     screenshots: [],
@@ -27,6 +29,7 @@ const productsData = [
     slug: 'adopals-pet-adoption-platform',
     name: 'Adopals – Pet Adoption & Relocation Platform',
     description: 'A pet adoption platform that connects caring pet parents with pets that need a loving home.',
+    category: 'Web Development',
     platform: ['Web'],
     status: 'LIVE',
     screenshots: [],
@@ -43,6 +46,7 @@ const productsData = [
     slug: 'solid-track-app',
     name: 'SolidTrack',
     description: 'Log your lifts, scan your food, get an AI coach. A workout tracker for people who lift.',
+    category: 'Mobile App',
     platform: ['Mobile'],
     status: 'LIVE',
     screenshots: [],
@@ -59,7 +63,8 @@ const productsData = [
     slug: 'mindset-fuel',
     name: 'Mindset Fuel',
     description: 'An AI-powered motivation app that builds confidence, focus and resilience with personalised quotes and wallpapers.',
-    platform: ['Mobile', 'Web'],
+    category: 'Mobile App',
+    platform: ['Mobile'],
     status: 'LIVE',
     screenshots: [],
     links: {
@@ -68,13 +73,14 @@ const productsData = [
       playStoreUrl: null,
     },
     color: '#ec4899',
-    featured: false,
+    featured: true,
   },
   {
     id: 'solidev-books',
     slug: 'solidev-books',
     name: 'Solidev Books',
     description: 'A workflow-driven financial operating system that helps businesses run their finances through connected workflows.',
+    category: 'Web & Mobile',
     platform: ['Web'],
     status: 'LIVE',
     screenshots: [],
@@ -90,7 +96,8 @@ const productsData = [
     id: 'decidemate-pro',
     slug: 'decidemate-pro',
     name: 'Decidemate Pro',
-    description: 'Take the guesswork out of your day: spin for quick decisions and see your insights and history.',
+    description: "Can't decide what to eat, watch or do? Make a list, spin the dial, and get an answer in seconds.",
+    category: 'Mobile App',
     platform: ['Mobile'],
     status: 'LIVE',
     screenshots: [],
@@ -105,34 +112,19 @@ const productsData = [
   {
     id: 'solidcare',
     slug: 'solidcare',
-    name: 'Solidcare - Healthcare',
-    description: 'Healthcare management for clinics and patients: appointments, records and follow-ups in one place.',
-    platform: ['Web', 'Mobile'],
+    name: 'Solidcare: Clinic Operations Platform',
+    description: 'Run your clinic on one web app: patient registry, appointments and queue, doctor notes, e-prescriptions and GST billing.',
+    category: 'Web App',
+    platform: ['Web'],
     status: 'LIVE',
     screenshots: [],
     links: {
       websiteUrl: 'https://solidcare.org/',
-      appStoreUrl: 'https://apps.apple.com/app/solidcare-healthcare/id6473382556',
+      appStoreUrl: null,
       playStoreUrl: null,
     },
     color: '#10b981',
     featured: true,
-  },
-  {
-    id: 'protech-wallet',
-    slug: 'protech-wallet',
-    name: 'ProTech Wallet',
-    description: 'A simple, secure personal bookkeeping app to understand and control your money.',
-    platform: ['Mobile'],
-    status: 'IN PROGRESS',
-    screenshots: [],
-    links: {
-      websiteUrl: null,
-      appStoreUrl: null,
-      playStoreUrl: null,
-    },
-    color: '#8b5cf6',
-    featured: false,
   },
 ];
 
