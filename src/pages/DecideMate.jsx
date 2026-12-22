@@ -96,7 +96,7 @@ export const DecideMateSupport = () => (
 
 export const DecideMatePrivacy = () => (
   <DecideMatePage seo={pageSEO.decidematePrivacy} title="DecideMate Pro Privacy Policy" path="/decidemate/privacy">
-    <p><em>Effective 15 October 2026. Applies to the DecideMate Pro app for iPhone and Android.</em></p>
+    <p><em>Effective 15 October 2026, updated 22 December 2026. Applies to the DecideMate Pro app for iPhone and Android.</em></p>
     <p>
       DecideMate Pro is made by Solidev Electrosoft Private Limited, India (&quot;we&quot;). This policy explains
       what the app collects, why, and how you can remove it.
@@ -123,8 +123,39 @@ export const DecideMatePrivacy = () => (
 
     <h3 className="mt-40">What stays on your phone</h3>
     <p>
-      The decisions you create, their choices and their results are stored only on your phone. They are not sent
-      to us.
+      The decisions you create, their choices and their results are stored only on your phone. We do not keep a copy.
+      In versions with AI help, some of this text is sent to answer a request, as described below.
+    </p>
+
+    <h3 className="mt-40">AI help</h3>
+    <p>
+      Newer versions of the app can use AI to fill in the options for a decision and to estimate what people usually
+      pick. Phones that support it can fill in the options on the phone itself. Otherwise the app sends our server
+      only what the request needs:
+    </p>
+    <ul>
+      <li>
+        <strong>When AI fills in the options:</strong> the line you typed, the titles of up to 10 recent decisions,
+        the time of day, whether it is a weekday or weekend, and your country setting.
+      </li>
+      <li>
+        <strong>When you open a decision with two or more options:</strong> its title and options are sent
+        automatically to estimate what people usually pick, unless the app already has an estimate for it. This
+        includes decisions you typed yourself. The estimate always comes from our server.
+      </li>
+    </ul>
+    <p>
+      Our server passes this text to our AI provider, Anthropic, to get the answer. We do not store the text or use it
+      for advertising. We keep only the date and the number of AI requests for each account, to apply a daily
+      limit. If you are not signed in, the app creates a guest account for this. It has no name or email address.
+    </p>
+
+    <h3 className="mt-40">Calendar cards (iPhone, optional)</h3>
+    <p>
+      Calendar cards are off until you turn them on. The app then reads the titles and start times of your upcoming
+      events, on your phone, to suggest decisions such as a gift or what to wear. An event title is sent for AI help
+      only if you tap its card. If you save that decision, its title is stored on your phone like any other decision.
+      You can turn the cards off in Profile, or remove calendar access in the iPhone settings.
     </p>
 
     <h3 className="mt-40">What we do not do</h3>
@@ -137,15 +168,20 @@ export const DecideMatePrivacy = () => (
     <h3 className="mt-40">Who processes it</h3>
     <p>
       Sign-in, the profile and the profile photo are handled by Google Firebase (Authentication, Cloud Firestore and
-      Cloud Storage) on our behalf. If you sign in with Google or Apple, their own privacy policies also apply to
-      that sign-in.
+      Cloud Storage) on our behalf. AI requests go through Google Firebase (Cloud Functions) to
+      Anthropic. To block misuse, Firebase App Check asks Apple (App Attest or DeviceCheck) or Google (Play Integrity)
+      to confirm that a request comes from the real app on a real device. If you sign in with Google or Apple,
+      their own privacy policies also apply to that sign-in.
     </p>
 
     <h3 className="mt-40">How long we keep it and how to delete it</h3>
     <p>
       We keep your account until you delete it. In the app, open Profile and tap Delete account: your sign-in, your
-      profile and your profile photo are deleted straight away. Uninstalling the app removes the decisions stored on
-      your phone. You can also email <MailLink /> to ask for a copy of your data, a correction or deletion; we reply
+      profile and your profile photo are deleted straight away. The AI request count (a date and a number)
+      stays until you ask us to remove it. Guests do not have
+      this button. The first time you sign in with Google or Apple, your guest account becomes that account, and you can
+      then delete it the same way. A guest account has no name or email address, so we cannot find it from an email.
+      Uninstalling the app removes the decisions stored on your phone. You can also email <MailLink /> to ask for a copy of your data, a correction or deletion; we reply
       within one working day.
     </p>
 
