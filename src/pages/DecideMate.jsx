@@ -11,6 +11,9 @@ import { getCommonSchemas, generateBreadcrumbSchema } from '../utils/structuredD
 const SITE = 'https://www.solidevelectrosoft.com';
 const SUPPORT_EMAIL = 'admin@solidevelectrosoft.com';
 
+// The site's default body grey is 3.6:1 on white; long legal text needs at least 4.5:1.
+const READABLE_TEXT = { '--tp-text-body': '#6b6b6b', color: 'var(--tp-text-body)' };
+
 // Store listings link here (App Store "Support URL" and "Privacy Policy URL"), so keep both paths stable.
 const DecideMatePage = ({ seo, title, path, children }) => {
   useSEO({
@@ -36,9 +39,9 @@ const DecideMatePage = ({ seo, title, path, children }) => {
       <MouseCursor />
       <ModernHeader />
 
-      <Breadcrumb title={title} backgroundImage={pageBackground} />
+      <Breadcrumb title={title} backgroundImage={pageBackground} headingTag="h1" />
 
-      <main>
+      <main style={READABLE_TEXT}>
         <div className="pt-140 pb-140">
           <div className="container">
             <div className="row">
