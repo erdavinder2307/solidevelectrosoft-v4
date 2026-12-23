@@ -119,7 +119,7 @@ const startSteps = [
   { title: 'Grow', description: 'Add workflows and loosen the guardrails only where the results have earned it.' },
 ];
 
-const BOOKING_LINK = 'https://wa.me/919115866828';
+const WHATSAPP_LINK = 'https://wa.me/919115866828';
 
 const pilotSteps = [
   { title: 'Free 30-minute call.', description: 'We pick the one workflow worth trying first.' },
@@ -326,7 +326,7 @@ const AIEmployee = () => {
                 style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)' }}
               >
                 <button type="button" onClick={openAI} className="modern-btn modern-btn-primary modern-btn-lg">
-                  Build my AI team
+                  Book a free call
                   <span>→</span>
                 </button>
                 <button
@@ -752,12 +752,12 @@ const AIEmployee = () => {
 
             <div style={{ textAlign: 'center', marginTop: 'var(--space-10)' }}>
               <a
-                href={BOOKING_LINK}
+                href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="modern-btn modern-btn-primary modern-btn-lg"
               >
-                Book a free 30-minute call
+                Chat on WhatsApp
               </a>
             </div>
           </div>
@@ -768,13 +768,13 @@ const AIEmployee = () => {
           title="Your software team is one call away"
           subtitle="Start with one project or workflow. You approve every step until you decide otherwise."
           primaryCTA={{
-            text: 'Build my AI team',
+            text: 'Book a free call',
             onClick: openAI,
             isButton: true,
           }}
           secondaryCTA={{
-            text: 'Schedule a Call',
-            link: BOOKING_LINK,
+            text: 'Chat on WhatsApp',
+            link: WHATSAPP_LINK,
             external: true,
           }}
         />
