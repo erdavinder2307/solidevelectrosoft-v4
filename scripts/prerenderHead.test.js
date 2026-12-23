@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { detailFallbackSEO, keepsCurrentTags } from '../src/utils/pageMeta.js';
 import { buildPages, renderPage } from './prerenderHead.js';
 
 const template = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -83,4 +84,29 @@ test('unsafe sitemap paths are refused', () => {
 test('a public blog missing from the sitemap still gets its page', () => {
   const pages = buildPages({ template, sitemapXml: xml('/'), content });
   assert.deepEqual([...pages.keys()], ['/', '/blog/first']);
+});
+
+test('a detail page without content keeps the tags served for its own address', () => {
+  const pages = buildPages({
+    template,
+    sitemapXml: xml('/blog/first', '/product/solidev-books', '/portfolio/P1'),
+    content,
+  });
+  const canonicalOf = (route) => pages.get(route).match(/rel="canonical" href="([^"]+)"/)[1];
+
+  for (const [kind, route, list] of [
+    ['blog', '/blog/first', '/blog'],
+    ['product', '/product/solidev-books', '/products'],
+    ['portfolio', '/portfolio/P1', '/portfolio'],
+  ]) {
+    const fallback = detailFallbackSEO[kind];
+    assert.equal(keepsCurrentTags(fallback, canonicalOf(route), route), true, route);
+    assert.equal(keepsCurrentTags(fallback, canonicalOf(route), `${route}/`), true, `${route}/`);
+    // Arriving from the list page or another detail page: the old page's tags must not stay.
+    assert.equal(keepsCurrentTags(fallback, `https://www.solidevelectrosoft.com${list}`, route), false);
+    assert.equal(keepsCurrentTags(fallback, canonicalOf(route), `${route}-other`), false);
+    // Real content always updates the tags.
+    assert.equal(keepsCurrentTags({ title: 'Loaded' }, canonicalOf(route), route), false);
+  }
+  assert.equal(keepsCurrentTags(detailFallbackSEO.blog, undefined, '/blog/first'), false);
 });

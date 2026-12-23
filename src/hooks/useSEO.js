@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { buildHeadTags } from '../utils/pageMeta';
+import { buildHeadTags, keepsCurrentTags } from '../utils/pageMeta';
 
 /**
  * Set document title
@@ -80,6 +80,7 @@ const injectStructuredData = (schemas) => {
  * @param {string} config.ogType - Open Graph type (website, article, etc.)
  * @param {Array} config.schemas - Array of JSON-LD schemas
  * @param {string} config.robots - Robots directive (default: 'index, follow')
+ * @param {boolean} config.isFallback - Page content is missing; keep the tags already served for this address
  */
 export const useSEO = (config = {}) => {
   const location = useLocation();
@@ -93,6 +94,9 @@ export const useSEO = (config = {}) => {
   }, [location.pathname]);
 
   useEffect(() => {
+    const currentCanonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    if (keepsCurrentTags(config, currentCanonical, location.pathname)) return;
+
     const { schemas = [] } = config;
     const { title, canonical, metas } = buildHeadTags(config, location.pathname);
 

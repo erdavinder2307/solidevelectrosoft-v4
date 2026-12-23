@@ -12,7 +12,7 @@ import { trackProductViewed, trackProductScreenshotsOpened, trackExternalLinkCli
 import { useSEO } from '../hooks/useSEO';
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from '../utils/structuredData';
 import { siteConfig } from '../utils/seo';
-import { productSEO } from '../utils/pageMeta';
+import { detailFallbackSEO, productSEO } from '../utils/pageMeta';
 
 // Store links that are not part of the product record, keyed by product id or slug.
 const GALAXY_STORE_URLS = {
@@ -94,14 +94,7 @@ const ProductDetails = () => {
   }, [id, navigate, product]);
 
   // SEO: always call hook at top-level with dynamic data
-  const seo = product
-    ? productSEO(product)
-    : {
-        title: 'Product Details',
-        description: 'Detailed view of a software product by Solidev Electrosoft.',
-        canonical: '/products',
-        ogType: 'product',
-      };
+  const seo = product ? productSEO(product) : detailFallbackSEO.product;
 
   useSEO({
     ...seo,
