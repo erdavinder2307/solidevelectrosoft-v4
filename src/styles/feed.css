@@ -410,6 +410,17 @@
   color: var(--color-primary-700, #0052ad);
 }
 
+/* The site-wide a:focus rule sets the colour to inherit (grey) and removes the outline */
+.feed-item__read-more:focus {
+  color: var(--color-primary-700, #0052ad);
+}
+
+.feed-item__read-more:focus-visible {
+  outline: 2px solid var(--color-primary-600, #0068d6);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 /* Like animation */
 .feed-like-burst {
   animation: feed-like-burst 0.32s ease;
