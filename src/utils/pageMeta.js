@@ -110,6 +110,8 @@ export const buildHeadTags = (config = {}, pathname = '/') => {
   const description = oneLine(config.description);
   const canonicalURL = generateCanonicalURL(canonical || pathname);
   const image = ogImage || siteConfig.defaultOgImage;
+  // Only the default image has a known size; page images leave the size tags out.
+  const size = ogImage ? {} : siteConfig.defaultOgImageSize;
 
   const metas = [
     ['name', 'description', description],
@@ -122,6 +124,8 @@ export const buildHeadTags = (config = {}, pathname = '/') => {
     ['property', 'og:locale', 'en_US'],
     ['property', 'og:url', canonicalURL],
     ['property', 'og:image', image],
+    ['property', 'og:image:width', size.width],
+    ['property', 'og:image:height', size.height],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:site', siteConfig.twitterHandle],
     ['name', 'twitter:title', title],
