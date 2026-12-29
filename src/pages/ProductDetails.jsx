@@ -19,6 +19,7 @@ const GALAXY_STORE_URLS = {
   solidtrack: 'https://galaxystore.samsung.com/detail/com.solidevelectrosoft.solidtrack',
   'mindset-fuel': 'https://galaxystore.samsung.com/detail/com.solidevelectrosoft.mindsetfuel',
   'decidemate-pro': 'https://galaxystore.samsung.com/detail/com.solidevelectrosoft.decidematepro',
+  'solidev-books': 'https://galaxystore.samsung.com/detail/com.solidevbooks.app',
 };
 
 /**
