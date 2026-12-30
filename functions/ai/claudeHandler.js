@@ -1,5 +1,5 @@
 const Anthropic = require('@anthropic-ai/sdk');
-const functions = require('firebase-functions');
+const { ANTHROPIC_API_KEY } = require('../lib/secrets');
 
 /**
  * The one place the assistant's Claude model is set (Claude Sonnet 5.5).
@@ -70,11 +70,11 @@ Rules for suggestions:
  * @returns {Promise<Object>} - { message: string, isComplete: boolean }
  */
 async function callClaudeAI(userMessage, conversationHistory = []) {
-  // Get API key from Firebase config
-  const apiKey = functions.config().anthropic?.key;
+  // Get API key from Secret Manager
+  const apiKey = ANTHROPIC_API_KEY.value();
   
   if (!apiKey) {
-    throw new Error('Anthropic API key not configured. Run: firebase functions:config:set anthropic.key="YOUR_KEY"');
+    throw new Error('Anthropic API key not configured. Run: firebase functions:secrets:set ANTHROPIC_API_KEY');
   }
 
   // Initialize Anthropic client

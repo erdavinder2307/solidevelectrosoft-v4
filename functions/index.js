@@ -1,9 +1,12 @@
-const functions = require('firebase-functions');
-const admin = require('firebase-admin');
+// 1st Gen API: since firebase-functions v6 the package root is the 2nd Gen API.
+const functions = require('firebase-functions/v1');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 const cors = require('cors')({ origin: true });
 const { callClaudeAI } = require('./ai/claudeHandler');
 const { sendRequirementsEmail } = require('./email/sendRequirements');
 const { LIMITS, cleanEmail, validHistory, createRateLimiter, clientKey, underDailyCap } = require('./lib/guard');
+const { ANTHROPIC_API_KEY, AZURE_EMAIL_CONNECTION_STRING } = require('./lib/secrets');
 
 // Security (11 Dec 2026): both functions are public, so each has a per-IP limit (per instance),
 // a daily cap shared by all instances (Firestore counter) and size limits. Override the caps
@@ -15,14 +18,14 @@ const allowRequirements = createRateLimiter({ limit: 3, windowMs: 60 * 60 * 1000
 const publicRuntime = { maxInstances: 3, timeoutSeconds: 120 };
 
 // Initialize Firebase Admin
-admin.initializeApp();
+initializeApp();
 
 /**
  * Firebase Function: AI Chat Request
  * Endpoint: /api/ai-request
  * Calls Claude Sonnet API with strict requirements-gathering prompt
  */
-exports.aiRequest = functions.runWith(publicRuntime).https.onRequest((req, res) => {
+exports.aiRequest = functions.runWith({ ...publicRuntime, secrets: [ANTHROPIC_API_KEY] }).https.onRequest((req, res) => {
   cors(req, res, async () => {
     // Only allow POST
     if (req.method !== 'POST') {
@@ -45,7 +48,7 @@ exports.aiRequest = functions.runWith(publicRuntime).https.onRequest((req, res) 
       if (!allowAi(clientKey(req))) {
         return res.status(429).json({ error: 'Too many requests, please try again later' });
       }
-      if (!(await underDailyCap(admin.firestore(), 'aiRequest', AI_DAILY_CAP))) {
+      if (!(await underDailyCap(getFirestore(), 'aiRequest', AI_DAILY_CAP))) {
         return res.status(429).json({ error: 'The assistant is busy today, please use the contact form' });
       }
 
@@ -70,7 +73,7 @@ exports.aiRequest = functions.runWith(publicRuntime).https.onRequest((req, res) 
  * Endpoint: /api/send-requirements
  * Sends final project requirements to Solidev email
  */
-exports.sendRequirements = functions.runWith(publicRuntime).https.onRequest((req, res) => {
+exports.sendRequirements = functions.runWith({ ...publicRuntime, secrets: [AZURE_EMAIL_CONNECTION_STRING] }).https.onRequest((req, res) => {
   cors(req, res, async () => {
     // Only allow POST
     if (req.method !== 'POST') {
@@ -93,7 +96,7 @@ exports.sendRequirements = functions.runWith(publicRuntime).https.onRequest((req
       if (!allowRequirements(clientKey(req))) {
         return res.status(429).json({ error: 'Too many requests, please try again later' });
       }
-      if (!(await underDailyCap(admin.firestore(), 'sendRequirements', REQUIREMENTS_DAILY_CAP))) {
+      if (!(await underDailyCap(getFirestore(), 'sendRequirements', REQUIREMENTS_DAILY_CAP))) {
         return res.status(429).json({ error: 'Please try again tomorrow or use the contact form' });
       }
 

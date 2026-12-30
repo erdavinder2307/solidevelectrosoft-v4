@@ -1,7 +1,7 @@
 const { EmailClient } = require('@azure/communication-email');
-const functions = require('firebase-functions');
 const { generateRequirementsPDF } = require('../pdf/requirementsPdf');
 const { escapeHtml } = require('../lib/guard');
+const { AZURE_EMAIL_CONNECTION_STRING } = require('../lib/secrets');
 
 // Admin email configuration
 const ADMIN_EMAIL = 'davinder@solidevelectrosoft.com';
@@ -22,11 +22,11 @@ async function sendRequirementsEmail({
   userEmail = '',
   selectedStage = 'Custom Project',
 }) {
-  // Get Azure Communication Services connection string from Firebase config
-  const connectionString = functions.config().azure?.email?.connection_string;
+  // Get Azure Communication Services connection string from Secret Manager
+  const connectionString = AZURE_EMAIL_CONNECTION_STRING.value();
 
   if (!connectionString) {
-    throw new Error('Azure Communication Services configuration missing. Run: firebase functions:config:set azure.email.connection_string="YOUR_CONNECTION_STRING"');
+    throw new Error('Azure Communication Services configuration missing. Run: firebase functions:secrets:set AZURE_EMAIL_CONNECTION_STRING');
   }
 
   // Create Azure Email client
