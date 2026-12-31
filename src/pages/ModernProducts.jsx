@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FaBox, FaRocket, FaMobileAlt, FaGlobe, FaPalette, FaBolt, FaLock, FaSyncAlt, FaComments } from 'react-icons/fa';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { loadProducts } from '../data/productFallback';
 import ModernHeader from '../components/layout/ModernHeader';
 import ModernFooter from '../components/layout/ModernFooter';
 import { ProductGrid } from '../components/products';
@@ -23,7 +24,6 @@ const ModernProducts = () => {
   const { isAIOpen, openAI, closeAI } = useAIAssistant();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [galleryModal, setGalleryModal] = useState({ isOpen: false, product: null, currentIndex: 0 });
 
   // SEO Configuration
@@ -47,33 +47,21 @@ const ModernProducts = () => {
   }, []);
 
   const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      
+    setLoading(true);
+    const loaded = await loadProducts(async () => {
       const productsQuery = query(
         collection(db, 'products'),
         where('status', '!=', 'archived'),
         orderBy('status'),
         orderBy('createdAt', 'desc')
       );
-      
       const querySnapshot = await getDocs(productsQuery);
-      const productsData = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      
-      // Sort by displayOrder
-      productsData.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
-      
-      setProducts(productsData);
-    } catch (error) {
-      console.error('Error fetching products:', error);
-      setError('Failed to load products. Please try again later.');
-    } finally {
-      setLoading(false);
-    }
+      return querySnapshot.docs
+        .map((doc) => ({ id: doc.id, ...doc.data() }))
+        .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+    });
+    setProducts(loaded);
+    setLoading(false);
   };
 
   const stats = [
@@ -132,50 +120,6 @@ const ModernProducts = () => {
                   to { transform: rotate(360deg); }
                 }
               `}</style>
-            </div>
-          </section>
-        </main>
-        <ModernFooter onQuoteClick={openAI} />
-      </>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <>
-        <ModernHeader />
-        <main>
-          <section style={{
-            minHeight: '70vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '80px 20px',
-          }}>
-            <div style={{ textAlign: 'center', maxWidth: '500px' }}>
-              <div style={{ fontSize: '64px', marginBottom: '20px' }}>⚠️</div>
-              <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#1a202c', marginBottom: '12px' }}>
-                Failed to Load Products
-              </h2>
-              <p style={{ fontSize: '16px', color: '#6b7280', marginBottom: '24px' }}>
-                {error}
-              </p>
-              <button
-                onClick={fetchProducts}
-                style={{
-                  padding: '12px 24px',
-                  background: '#667eea',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '16px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                }}
-              >
-                Try Again
-              </button>
             </div>
           </section>
         </main>

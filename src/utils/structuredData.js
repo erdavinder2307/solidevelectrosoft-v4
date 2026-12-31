@@ -5,7 +5,7 @@
  * IMPORTANT: Only use real data. No fake reviews or metrics.
  */
 
-import { siteConfig } from './seo';
+import { siteConfig } from './seo.js';
 
 /**
  * Organization Schema
@@ -134,6 +134,16 @@ export const generateServiceSchema = (service) => {
   };
 };
 
+/** The platforms a product lists, else the ones it has a link for. */
+const productPlatforms = (product) => {
+  if (product.platforms?.length) return product.platforms;
+  return [
+    product.webAppUrl && 'Web',
+    product.iosAppUrl && 'iOS',
+    (product.androidAppUrl || product.directApkUrl) && 'Android',
+  ].filter(Boolean);
+};
+
 /**
  * Product (Software Application) Schema
  * For mobile apps and software products
@@ -145,7 +155,7 @@ export const generateSoftwareApplicationSchema = (product) => {
     name: product.title,
     description: product.description,
     applicationCategory: product.category || 'BusinessApplication',
-    operatingSystem: product.platforms?.join(', ') || 'Web, iOS, Android',
+    operatingSystem: productPlatforms(product).join(', ') || undefined,
     image: product.thumbnailUrl || product.logo,
     author: {
       '@id': `${siteConfig.siteUrl}/#organization`,

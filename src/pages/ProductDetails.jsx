@@ -8,6 +8,7 @@ import ModernFooter from '../components/layout/ModernFooter';
 import { SmartImage } from '../components/ui';
 import { db } from '../config/firebase';
 import PlaceholderImage from '../components/products/PlaceholderImage';
+import { loadProduct } from '../data/productFallback';
 import { trackProductViewed, trackProductScreenshotsOpened, trackExternalLinkClicked } from '../utils/analytics';
 import { useSEO } from '../hooks/useSEO';
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from '../utils/structuredData';
@@ -51,25 +52,26 @@ const ProductDetails = () => {
     try {
       setLoading(true);
       setError(null);
-      let productDoc = await getDoc(doc(db, 'products', id));
+      const loaded = await loadProduct(id, async () => {
+        let productDoc = await getDoc(doc(db, 'products', id));
 
-      if (!productDoc.exists()) {
-        const bySlug = query(collection(db, 'products'), where('slug', '==', id), limit(1));
-        const slugResult = await getDocs(bySlug);
-        if (!slugResult.empty) {
-          productDoc = slugResult.docs[0];
+        if (!productDoc.exists()) {
+          const bySlug = query(collection(db, 'products'), where('slug', '==', id), limit(1));
+          const slugResult = await getDocs(bySlug);
+          if (!slugResult.empty) {
+            productDoc = slugResult.docs[0];
+          }
         }
-      }
 
-      if (!productDoc.exists()) {
+        return productDoc.exists() ? { id: productDoc.id, ...productDoc.data() } : null;
+      });
+
+      if (!loaded) {
         setError('Product not found');
         return;
       }
 
-      setProduct({
-        id: productDoc.id,
-        ...productDoc.data(),
-      });
+      setProduct(loaded);
     } catch (err) {
       console.error('Error fetching product:', err);
       setError('Failed to load product details');
