@@ -7,6 +7,7 @@ import productsData from './productsData.js';
 /** The built-in list uses the card's field names; the details page reads the database's. */
 const toDetails = (item) => ({
   ...item,
+  isBuiltIn: true,
   title: item.name,
   status: item.status === 'LIVE' ? 'active' : item.status,
   webAppUrl: item.links.websiteUrl,

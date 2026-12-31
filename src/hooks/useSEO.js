@@ -80,7 +80,7 @@ const injectStructuredData = (schemas) => {
  * @param {string} config.ogType - Open Graph type (website, article, etc.)
  * @param {Array} config.schemas - Array of JSON-LD schemas
  * @param {string} config.robots - Robots directive (default: 'index, follow')
- * @param {boolean} config.isFallback - Page content is missing; keep the tags already served for this address
+ * @param {boolean} config.isFallback - Page content is missing or built in; keep the tags already served for this address
  */
 export const useSEO = (config = {}) => {
   const location = useLocation();
@@ -94,10 +94,15 @@ export const useSEO = (config = {}) => {
   }, [location.pathname]);
 
   useEffect(() => {
+    // The build does not write structured data, so add it even when the served tags stay.
+    const { schemas = [] } = config;
+    if (schemas && schemas.length > 0) {
+      injectStructuredData(schemas);
+    }
+
     const currentCanonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
     if (keepsCurrentTags(config, currentCanonical, location.pathname)) return;
 
-    const { schemas = [] } = config;
     const { title, canonical, metas } = buildHeadTags(config, location.pathname);
 
     if (title) {
@@ -109,12 +114,6 @@ export const useSEO = (config = {}) => {
       document.head.querySelectorAll('meta[property^="og:image:"]').forEach((meta) => meta.remove());
     }
     metas.forEach(({ attr, key, content }) => setMetaTag(key, content, attr === 'property'));
-
-    // Inject structured data
-    if (schemas && schemas.length > 0) {
-      injectStructuredData(schemas);
-    }
-    
   }, [configKey, location.pathname]);
 };
 

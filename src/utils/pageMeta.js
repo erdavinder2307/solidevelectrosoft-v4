@@ -49,6 +49,8 @@ export const productSEO = (product) => ({
   canonical: resolveCanonicalPath(product.canonicalUrl, `/product/${product.slug || product.id}`),
   ogImage: firstImageUrl(product.ogImage, product.thumbnailUrl, product.logo),
   ogType: 'product',
+  // Built-in details say less than the tags the build wrote from the stored product.
+  isFallback: product.isBuiltIn,
 });
 
 /** `project.title` is the portfolio document's `projectName`. */

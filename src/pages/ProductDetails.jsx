@@ -98,12 +98,16 @@ const ProductDetails = () => {
 
   // SEO: always call hook at top-level with dynamic data
   const seo = product ? productSEO(product) : detailFallbackSEO.product;
+  const galaxyStoreUrl = product && (GALAXY_STORE_URLS[product.id] || GALAXY_STORE_URLS[product.slug]);
 
   useSEO({
     ...seo,
     schemas: product
       ? [
-          generateSoftwareApplicationSchema(product),
+          generateSoftwareApplicationSchema({
+            ...product,
+            androidAppUrl: product.androidAppUrl || galaxyStoreUrl,
+          }),
           generateBreadcrumbSchema([
             { name: 'Home', url: `${siteConfig.siteUrl}/` },
             { name: 'Products', url: `${siteConfig.siteUrl}/products` },
@@ -166,7 +170,6 @@ const ProductDetails = () => {
   const features = product.features || [];
   const technologies = product.technologies || [];
   const currentScreenshot = screenshots[selectedScreenshot];
-  const galaxyStoreUrl = GALAXY_STORE_URLS[product.id] || GALAXY_STORE_URLS[product.slug];
 
   return (
     <>
