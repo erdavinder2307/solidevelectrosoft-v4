@@ -8,11 +8,12 @@ import ModernFooter from '../components/layout/ModernFooter';
 import { SmartImage } from '../components/ui';
 import { db } from '../config/firebase';
 import PlaceholderImage from '../components/products/PlaceholderImage';
+import { loadProduct } from '../data/productFallback';
 import { trackProductViewed, trackProductScreenshotsOpened, trackExternalLinkClicked } from '../utils/analytics';
 import { useSEO } from '../hooks/useSEO';
 import { generateSoftwareApplicationSchema, generateBreadcrumbSchema } from '../utils/structuredData';
 import { siteConfig } from '../utils/seo';
-import { productSEO } from '../utils/pageMeta';
+import { detailFallbackSEO, productSEO } from '../utils/pageMeta';
 
 // Store links that are not part of the product record, keyed by product id or slug.
 const GALAXY_STORE_URLS = {
@@ -51,25 +52,26 @@ const ProductDetails = () => {
     try {
       setLoading(true);
       setError(null);
-      let productDoc = await getDoc(doc(db, 'products', id));
+      const loaded = await loadProduct(id, async () => {
+        let productDoc = await getDoc(doc(db, 'products', id));
 
-      if (!productDoc.exists()) {
-        const bySlug = query(collection(db, 'products'), where('slug', '==', id), limit(1));
-        const slugResult = await getDocs(bySlug);
-        if (!slugResult.empty) {
-          productDoc = slugResult.docs[0];
+        if (!productDoc.exists()) {
+          const bySlug = query(collection(db, 'products'), where('slug', '==', id), limit(1));
+          const slugResult = await getDocs(bySlug);
+          if (!slugResult.empty) {
+            productDoc = slugResult.docs[0];
+          }
         }
-      }
 
-      if (!productDoc.exists()) {
+        return productDoc.exists() ? { id: productDoc.id, ...productDoc.data() } : null;
+      });
+
+      if (!loaded) {
         setError('Product not found');
         return;
       }
 
-      setProduct({
-        id: productDoc.id,
-        ...productDoc.data(),
-      });
+      setProduct(loaded);
     } catch (err) {
       console.error('Error fetching product:', err);
       setError('Failed to load product details');
@@ -95,20 +97,17 @@ const ProductDetails = () => {
   }, [id, navigate, product]);
 
   // SEO: always call hook at top-level with dynamic data
-  const seo = product
-    ? productSEO(product)
-    : {
-        title: 'Product Details',
-        description: 'Detailed view of a software product by Solidev Electrosoft.',
-        canonical: '/products',
-        ogType: 'product',
-      };
+  const seo = product ? productSEO(product) : detailFallbackSEO.product;
+  const galaxyStoreUrl = product && (GALAXY_STORE_URLS[product.id] || GALAXY_STORE_URLS[product.slug]);
 
   useSEO({
     ...seo,
     schemas: product
       ? [
-          generateSoftwareApplicationSchema(product),
+          generateSoftwareApplicationSchema({
+            ...product,
+            androidAppUrl: product.androidAppUrl || galaxyStoreUrl,
+          }),
           generateBreadcrumbSchema([
             { name: 'Home', url: `${siteConfig.siteUrl}/` },
             { name: 'Products', url: `${siteConfig.siteUrl}/products` },
@@ -171,7 +170,6 @@ const ProductDetails = () => {
   const features = product.features || [];
   const technologies = product.technologies || [];
   const currentScreenshot = screenshots[selectedScreenshot];
-  const galaxyStoreUrl = GALAXY_STORE_URLS[product.id] || GALAXY_STORE_URLS[product.slug];
 
   return (
     <>

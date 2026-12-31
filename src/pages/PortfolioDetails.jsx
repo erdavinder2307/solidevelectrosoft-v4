@@ -13,7 +13,7 @@ import { trackPortfolioViewed, trackExternalLinkClicked } from '../utils/analyti
 import { useSEO } from '../hooks/useSEO';
 import { generateBreadcrumbSchema } from '../utils/structuredData';
 import { siteConfig } from '../utils/seo';
-import { portfolioSEO } from '../utils/pageMeta';
+import { detailFallbackSEO, portfolioSEO } from '../utils/pageMeta';
 
 /**
  * Portfolio Details Page
@@ -95,14 +95,7 @@ const PortfolioDetails = () => {
   };
 
   // Dynamic SEO based on project data
-  const seo = project
-    ? portfolioSEO(project)
-    : {
-        title: 'Portfolio Project',
-        description: 'View this software development project from Solidev Electrosoft',
-        canonical: '/portfolio',
-        ogType: 'article',
-      };
+  const seo = project ? portfolioSEO(project) : detailFallbackSEO.portfolio;
 
   useSEO({
     ...seo,

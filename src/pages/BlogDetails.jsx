@@ -8,7 +8,7 @@ import { useSEO } from '../hooks/useSEO';
 import * as blogsService from '../services/blogsService';
 import { getReadingTime, formatReadingTime } from '../utils/blogUtils';
 import { siteConfig } from '../utils/seo';
-import { blogSEO } from '../utils/pageMeta';
+import { blogSEO, detailFallbackSEO } from '../utils/pageMeta';
 import { generateArticleSchema, generateBreadcrumbSchema } from '../utils/structuredData';
 
 const BlogDetails = () => {
@@ -17,9 +17,7 @@ const BlogDetails = () => {
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const seo = blog
-    ? blogSEO(blog)
-    : { title: 'Blog', description: siteConfig.defaultDescription, canonical: '/blog', ogType: 'article' };
+  const seo = blog ? blogSEO(blog) : detailFallbackSEO.blog;
   const publishDate = blog?.publishDate
     ? (blog.publishDate.seconds
       ? new Date(blog.publishDate.seconds * 1000).toISOString()

@@ -49,6 +49,8 @@ export const productSEO = (product) => ({
   canonical: resolveCanonicalPath(product.canonicalUrl, `/product/${product.slug || product.id}`),
   ogImage: firstImageUrl(product.ogImage, product.thumbnailUrl, product.logo),
   ogType: 'product',
+  // Built-in details say less than the tags the build wrote from the stored product.
+  isFallback: product.isBuiltIn,
 });
 
 /** `project.title` is the portfolio document's `projectName`. */
@@ -63,6 +65,45 @@ export const portfolioSEO = (project) => ({
   ogImage: firstImageUrl(project.ogImage, project.thumbnailUrl, project.logo),
   ogType: 'article',
 });
+
+/**
+ * Tags for a detail page whose content is not there (still loading, failed or not found).
+ * `isFallback` lets useSEO keep the tags the build already wrote for that address.
+ */
+export const detailFallbackSEO = {
+  blog: {
+    title: 'Blog',
+    description: siteConfig.defaultDescription,
+    canonical: '/blog',
+    ogType: 'article',
+    isFallback: true,
+  },
+  product: {
+    title: 'Product Details',
+    description: 'Detailed view of a software product by Solidev Electrosoft.',
+    canonical: '/products',
+    ogType: 'product',
+    isFallback: true,
+  },
+  portfolio: {
+    title: 'Portfolio Project',
+    description: 'View this software development project from Solidev Electrosoft',
+    canonical: '/portfolio',
+    ogType: 'article',
+    isFallback: true,
+  },
+};
+
+/** True when the page only has fallback tags and the head already describes this address. */
+export const keepsCurrentTags = (config, currentCanonical, pathname) => {
+  if (!config.isFallback || !currentCanonical) return false;
+  const path = (url) => new URL(url, siteConfig.siteUrl).pathname.replace(/\/+$/, '');
+  try {
+    return path(currentCanonical) === path(pathname);
+  } catch {
+    return false;
+  }
+};
 
 export const legalPageSEO = (base, page) => ({
   title: page.seoTitle,
