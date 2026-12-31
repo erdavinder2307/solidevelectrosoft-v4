@@ -86,7 +86,7 @@ export const generateLocalBusinessSchema = () => {
 
 /**
  * Website Schema
- * Defines the website and search functionality
+ * Defines the website
  */
 export const generateWebsiteSchema = () => {
   return {
@@ -98,14 +98,6 @@ export const generateWebsiteSchema = () => {
     description: siteConfig.defaultDescription,
     publisher: {
       '@id': `${siteConfig.siteUrl}/#organization`,
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteConfig.siteUrl}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
     },
   };
 };
